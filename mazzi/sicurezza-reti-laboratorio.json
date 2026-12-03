@@ -16,149 +16,236 @@
    "n": 1,
    "argomento": "W",
    "priorita": 3,
-   "fonti": "Tutte le prove dal 26/01/2023 al 12/09/2025",
-   "domanda": "Domande comuni a tutte le prove Wireshark:\n1. Quali sono i nodi IP coinvolti nella sessione?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche (hardware/software) dei nodi?\nc. Quando inizia la connessione?",
+   "fonti": "26/01/2023 — Appello-230126-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/26gen\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione FTP?\n2. Quali sono i comandi FTP usati\n3. Dare una descrizione in breve della sessione FTP\n4. Quali sono le richieste DNS? Dare una descrizione dettagliata di una singola interrogazione DNS",
+   "varianti": [
+    {
+     "fonte": "12/01/2024 — Appello-240112-Lab.pdf",
+     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/12gen\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione FTP?\n2. Quali sono i comandi FTP usati\n3. Dare una descrizione in breve della sessione FTP?\n4. Quali sono le richieste DNS? Dare una descrizione dettagliata di una singola interrogazione DNS"
+    }
+   ],
    "concetti": [
-    "Nodi IP: Statistics → Conversations / Endpoints, filtro sul protocollo; distinguere client e server e IP privati/pubblici",
-    "MAC: livello Ethernet II del pacchetto; il produttore si ricava dall’OUI; se il server è su un’altra rete si vede il MAC del gateway",
-    "Caratteristiche: banner del server e header Server, User-Agent del client, comando SYST, TTL (64 Linux, 128 Windows), OUI del MAC",
-    "Inizio: primo SYN della sessione, Arrival Time nel livello Frame, con data e ora",
-    "Citare sempre il numero del frame da cui si ricava ogni dato"
+    "Nodi: Statistics → Conversations, filtro sul protocollo; client (porta alta, SYN) e server (porta nota)",
+    "MAC dal livello Ethernet II, produttore dall’OUI; MAC del gateway se il server è su un’altra rete",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "Inizio: primo SYN della sessione, numero di frame e Arrival Time con data e ora",
+    "Comandi FTP: USER, PASS, SYST, PWD, CWD, PASV/PORT, LIST, RETR, STOR, QUIT con i codici di risposta",
+    "Descrizione: login con credenziali in chiaro, modalità attiva o passiva, file elencati/trasferiti, chiusura",
+    "DNS: query e risposta con stesso Transaction ID, UDP 53, nome, tipo, classe, flag, rcode, risposte con TTL"
    ],
    "essenziali": [
     0,
     1,
-    2,
-    3
+    3,
+    4,
+    5,
+    6
    ],
-   "risposta": "**Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4 (o TCP): elenca le coppie di indirizzi con pacchetti e byte. Per isolare la sessione richiesta si filtra per protocollo (`ftp`, `pop`, `http`, `tcp.stream eq 0` per la prima connessione TCP) e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, invia il SYN) e chi il **server** (porta nota: 21, 110, 80, 443), e se gli indirizzi sono **privati** (10/8, 172.16/12, 192.168/16) o **pubblici**.\n\n**MAC dei dispositivi.** Nel dettaglio del pacchetto, livello *Ethernet II*: Src e Dst. Con la risoluzione dei nomi attiva Wireshark mostra il **produttore** (OUI), per esempio `CadmusCo_` = VirtualBox, `VMware_`, `Apple_`. Va osservato che se il server è su un’altra rete il MAC visto è quello del **router/gateway**, non del server: i MAC hanno valore solo sulla LAN in cui è stata fatta la cattura. Tutti i MAC: *Statistics → Endpoints → Ethernet*.\n\n**Caratteristiche hardware/software dei nodi.**\n\n- produttore della scheda di rete dal MAC (macchina virtuale, router, PC di una marca);\n- **banner del server**: la risposta `220` dell’FTP o il `+OK` del POP spesso dice il software (vsFTPd, ProFTPD, Microsoft FTP Service, Dovecot…); in HTTP l’header **Server:** (Apache/2.4, nginx, IIS);\n- **client**: l’header **User-Agent** in HTTP (sistema operativo e browser, per esempio Windows NT 10.0, Firefox), il comando `SYST` in FTP;\n- **TTL** iniziale dell’IP: circa 64 Linux/macOS, 128 Windows, 255 apparati di rete;\n- altre tracce: richieste DHCP/NBNS/mDNS con il nome dell’host, dimensione della finestra TCP.\n\n**Quando inizia la connessione.** Si trova il **primo SYN** della sessione (filtro `tcp.flags.syn==1 && tcp.flags.ack==0` più la porta del servizio) e si legge *Arrival Time* nel livello *Frame*; in alternativa *View → Time Display Format → Date and Time of Day*. Si riporta data e ora, e il numero del frame.\n\nUn’abitudine che paga all’esame: per ogni risposta citare **il numero del frame** e il **filtro** usato."
+   "risposta": "**1. Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4/TCP; si filtra la sessione richiesta e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\n**a. MAC.** Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\n**c. Inizio della connessione.** Il **primo SYN** verso la porta 21 (`tcp.flags.syn==1 && tcp.flags.ack==0`): si riportano numero del frame e *Arrival Time* del livello *Frame* (data e ora; *View → Time Display Format → Date and Time of Day*).\n\n**2. Comandi FTP.** Filtro `ftp` (controllo, TCP 21) o `ftp.request.command`; *Follow → TCP Stream* per leggere il dialogo. Comandi e risposte tipici: `USER`/`PASS` → `331`, `230` (o `530` se fallisce); `SYST`, `PWD`, `CWD`, `TYPE I/A`; `PASV` → `227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)` oppure `PORT h1,…,p2` → `200` (porta dati = p1·256 + p2); `LIST`, `RETR <file>` (download), `STOR <file>` (upload) → `150` e `226`; `QUIT` → `221`.\n\n**3. Descrizione della sessione.** In ordine: banner `220` del server, login (utente e password viaggiano **in chiaro**), modalità **attiva** (il server apre i dati dalla porta 20) o **passiva** (il client si connette a una porta alta del server), directory elencate, file scaricati o caricati (*File → Export Objects → FTP-DATA*, filtro `ftp-data`), chiusura. Considerazione di sicurezza: FTP non cifra né credenziali né dati.\n\n**4. Richieste DNS.** Filtro `dns`; i nomi richiesti si leggono nella colonna Info (o in *Statistics → DNS*). Per una singola interrogazione si apre la **query** e la sua **risposta**:\n\n- UDP, porta 53 del server DNS, porta effimera del client;\n- **Transaction ID** uguale nelle due (è così che si accoppiano);\n- flag: query/response, *Recursion Desired*, *Recursion Available*, **rcode** (No error, NXDOMAIN);\n- **Question**: nome, tipo (A, AAAA, MX, CNAME…), classe IN;\n- **Answer**: record restituiti con indirizzo e **TTL**, eventuali CNAME; tempo di risposta (`dns.time`)."
   },
   {
    "n": 2,
    "argomento": "W",
-   "priorita": 3,
-   "fonti": "26/01/2023 (26gen) — Appello-230126-Lab.pdf; 12/01/2024 (12gen) — Appello-240112-Lab.pdf",
-   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/<pagina>\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione FTP?\n2. Quali sono i comandi FTP usati\n3. Dare una descrizione in breve della sessione FTP\n4. Quali sono le richieste DNS? Dare una descrizione dettagliata di una singola interrogazione DNS",
-   "varianti": [
-    {
-     "fonte": "17/02/2023 — Appello-230217-Lab.pdf",
-     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/17feb\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione FTP?\n2. Quali sono i comandi FTP usati\n3. Dare una descrizione in breve della sessione FTP\n4. Quali sono le richieste HTTP? Dare una descrizione dettagliata della conversazione HTTP"
-    },
-    {
-     "fonte": "23/02/2024 (23feb) — Appello-240223-Lab.pdf; 21/02/2025 (21feb, file eame21feb25.pcapng) — Appello-250221-Lab.pdf",
-     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/<pagina>\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nelle sessioni FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\nc. Quando inizia la connessione FTP?\n2. Quali sono i utenti e password coinvolti?\n3. Dare una descrizione in breve delle sessioni FTP\n4. Quali sono i comandi FTP utilizzati e/o file scambiati?"
-    }
-   ],
+   "priorita": 2,
+   "fonti": "17/02/2023 — Appello-230217-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/17feb\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione FTP?\n2. Quali sono i comandi FTP usati\n3. Dare una descrizione in breve della sessione FTP\n4. Quali sono le richieste HTTP? Dare una descrizione dettagliata della conversazione HTTP",
    "concetti": [
-    "Filtro ftp (controllo, porta 21) e ftp-data; Follow TCP Stream per leggere la sessione",
-    "Comandi: ftp.request.command; USER, PASS, SYST, PWD, CWD, TYPE, PASV/PORT, LIST, RETR, STOR, QUIT con i codici di risposta (220, 331, 230, 227, 150, 226, 221)",
-    "Credenziali in chiaro: USER/PASS visibili (Tools → Credentials); FTP non cifra nulla",
-    "Modalità attiva (PORT, il server apre dalla 20) o passiva (PASV/227, il client apre verso una porta alta); file con Export Objects → FTP-DATA",
-    "Descrizione della sessione: login, navigazione, file elencati/scaricati/caricati, chiusura",
-    "DNS: filtro dns; query e risposta con stesso Transaction ID, UDP 53, nome, tipo (A/AAAA/MX), classe IN, flag RD/RA, rcode, risposte con indirizzo e TTL"
+    "Nodi: Statistics → Conversations, filtro sul protocollo; client (porta alta, SYN) e server (porta nota)",
+    "MAC dal livello Ethernet II, produttore dall’OUI; MAC del gateway se il server è su un’altra rete",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "Inizio: primo SYN della sessione, numero di frame e Arrival Time con data e ora",
+    "Comandi FTP: USER, PASS, SYST, PWD, CWD, PASV/PORT, LIST, RETR, STOR, QUIT con i codici di risposta",
+    "Descrizione: login con credenziali in chiaro, modalità attiva o passiva, file elencati/trasferiti, chiusura",
+    "HTTP: filtro http.request, richieste (metodo, URI, Host, User-Agent) e risposte accoppiate (codice, Server, Content-Type); Follow HTTP Stream"
    ],
    "essenziali": [
     0,
     1,
-    2,
+    3,
     4,
-    5
+    5,
+    6
    ],
-   "risposta": "Per i punti 1a-1c vedi la scheda delle domande comuni (Conversations, Ethernet II, banner, primo SYN sulla porta 21).\n\n**2. Comandi FTP.** Filtro `ftp` (canale di controllo, TCP 21) oppure `ftp.request.command`; per leggere tutto il dialogo *Follow → TCP Stream*. I comandi tipici e le risposte:\n\n- `USER` / `PASS` → `331` (password richiesta), `230` (login riuscito) o `530` (fallito);\n- `SYST` (tipo di sistema), `PWD`, `CWD` (directory), `TYPE I/A` (binario/ASCII);\n- `PASV` → `227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)` oppure `PORT h1,…,p2` → `200`: dicono come si apre il canale dati (porta = p1·256 + p2);\n- `LIST`, `RETR <file>` (download), `STOR <file>` (upload) → `150` (apertura canale dati) e `226` (trasferimento completato);\n- `QUIT` → `221`.\n\n**3. Descrizione della sessione.** Si racconta in ordine: il banner `220` del server (software), il login con utente e password, che in FTP viaggiano **in chiaro** e si vedono anche in *Tools → Credentials*; la modalità **attiva** (il server apre il canale dati dalla porta 20 verso il client) o **passiva** (il client apre verso una porta alta del server); quali directory sono state elencate e quali file scaricati o caricati (il contenuto si recupera con *File → Export Objects → FTP-DATA* o con il filtro `ftp-data`); la chiusura. Si conclude con la considerazione di sicurezza: FTP non cifra né credenziali né dati, meglio SFTP/FTPS.\n\n**4. DNS.** Filtro `dns`. Si elencano i nomi richiesti (colonna Info, o *Statistics → DNS*). Per descrivere una singola interrogazione si apre la **query** e la sua **risposta**:\n\n- trasporto UDP, porta 53 del server DNS, porta effimera del client;\n- **Transaction ID** (uguale in query e risposta: è così che si accoppiano);\n- flag: query/response, *Recursion Desired* nella query, *Recursion Available* e **rcode** (No error, NXDOMAIN) nella risposta;\n- **Question**: nome, tipo (A per IPv4, AAAA per IPv6, MX, CNAME…), classe IN;\n- **Answer**: i record restituiti con indirizzo e **TTL**, eventuali CNAME intermedi; il tempo di risposta (`dns.time`)."
+   "risposta": "**1. Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4/TCP; si filtra la sessione richiesta e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\n**a. MAC.** Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\n**c. Inizio della connessione.** Il **primo SYN** verso la porta 21 (`tcp.flags.syn==1 && tcp.flags.ack==0`): si riportano numero del frame e *Arrival Time* del livello *Frame* (data e ora; *View → Time Display Format → Date and Time of Day*).\n\n**2. Comandi FTP.** Filtro `ftp` (controllo, TCP 21) o `ftp.request.command`; *Follow → TCP Stream* per leggere il dialogo. Comandi e risposte tipici: `USER`/`PASS` → `331`, `230` (o `530` se fallisce); `SYST`, `PWD`, `CWD`, `TYPE I/A`; `PASV` → `227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)` oppure `PORT h1,…,p2` → `200` (porta dati = p1·256 + p2); `LIST`, `RETR <file>` (download), `STOR <file>` (upload) → `150` e `226`; `QUIT` → `221`.\n\n**3. Descrizione della sessione.** In ordine: banner `220` del server, login (utente e password viaggiano **in chiaro**), modalità **attiva** (il server apre i dati dalla porta 20) o **passiva** (il client si connette a una porta alta del server), directory elencate, file scaricati o caricati (*File → Export Objects → FTP-DATA*, filtro `ftp-data`), chiusura. Considerazione di sicurezza: FTP non cifra né credenziali né dati.\n\n**4. Richieste HTTP.** Filtro `http.request` o *Statistics → HTTP → Requests* per l’elenco (host e URI). Per descrivere la conversazione si usa *Follow → HTTP Stream*: per ogni richiesta metodo (GET/POST), URI, versione, `Host`, `User-Agent`; per la risposta (Wireshark indica *[Response in frame: N]*) codice di stato (200, 301/302, 304, 404), `Server`, `Content-Type`, `Content-Length`. Si citano i numeri di frame di richiesta e risposta."
   },
   {
    "n": 3,
    "argomento": "W",
    "priorita": 3,
-   "fonti": "25/03/2023 (25mar) — Appello-230325-Lab.pdf; 23/06/2023 (23giu) — Appello-230623-Lab.pdf; 23/03/2024 (23mar) — Appello-240323-Lab.pdf",
-   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/<pagina>\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione POP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione POP?\n2. Quali sono le caselle di mail interrogate\n3. Quali sono mittente e destinatario delle mail scambiate?\n4. Cosa è Edinburgh Napier University?",
+   "fonti": "23/02/2024 — Appello-240223-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/23feb\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nelle sessioni FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\nc. Quando inizia la connessione FTP?\n2. Quali sono i utenti e password coinvolti?\n3. Dare una descrizione in breve delle sessioni FTP\n4. Quali sono i comandi FTP utilizzati e/o file scambiati?",
+   "varianti": [
+    {
+     "fonte": "21/02/2025 (file eame21feb25.pcapng) — Appello-250221-Lab.pdf",
+     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/21feb\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nelle sessioni FTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\nc. Quando inizia la connessione FTP?\n2. Quali sono i utenti e password coinvolti?\n3. Dare una descrizione in breve delle sessioni FTP\n4. Quali sono i comandi FTP utilizzati e/o file scambiati?"
+    }
+   ],
    "concetti": [
-    "Filtro pop (TCP 110, in chiaro); Follow TCP Stream",
-    "Comandi POP3: USER, PASS, STAT, LIST, UIDL, RETR, DELE, QUIT; risposte +OK / -ERR",
-    "Caselle interrogate = valori di USER (credenziali in chiaro)",
-    "Mittente e destinatario: header From: e To: nel testo restituito da RETR (Export Objects → IMF)",
-    "Edinburgh Napier: università di Edimburgo; dire dove compare nella cattura (dominio, banner, testo delle mail)"
+    "Nodi: Statistics → Conversations, filtro sul protocollo; client (porta alta, SYN) e server (porta nota)",
+    "MAC dal livello Ethernet II, produttore dall’OUI; MAC del gateway se il server è su un’altra rete",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "Inizio: primo SYN della sessione, numero di frame e Arrival Time con data e ora",
+    "Utenti e password: comandi USER e PASS in chiaro (filtro ftp.request.command, Tools → Credentials); dire per ogni sessione se il login riesce (230) o no (530)",
+    "Descrizione delle sessioni, una per connessione TCP: login, modalità attiva/passiva, operazioni, chiusura",
+    "Comandi e file: ftp.request.command; RETR/STOR con i nomi dei file; contenuto con Export Objects → FTP-DATA"
    ],
    "essenziali": [
     0,
     1,
-    2,
-    3
+    3,
+    4,
+    5,
+    6
    ],
-   "risposta": "Per i punti 1a-1c vedi la scheda delle domande comuni (il server POP3 ascolta sulla **TCP 110**, il primo SYN verso la 110 è l’inizio).\n\n**Lettura della sessione.** Filtro `pop`, poi *Follow → TCP Stream* per avere tutto il dialogo. POP3 è testuale e **in chiaro**: il server saluta con `+OK` (spesso con il nome del software), il client si autentica con `USER` e `PASS`, poi usa `STAT` (numero e dimensione dei messaggi), `LIST`/`UIDL` (elenco), `RETR n` (scarica il messaggio n), `DELE n` (lo cancella), `QUIT`. Le risposte sono `+OK` o `-ERR`.\n\n**2. Caselle interrogate.** Sono i valori dei comandi `USER` (filtro `pop.request.command == \"USER\"`); se ci sono più sessioni, una per connessione. Le password sono visibili in chiaro (anche in *Tools → Credentials*), da segnalare come problema di sicurezza.\n\n**3. Mittente e destinatario.** Il testo di ogni messaggio arriva dopo `RETR`: negli header si leggono `From:`, `To:`, `Date:`, `Subject:` (e i `Received:` con i server attraversati). Comodo: *File → Export Objects → IMF* per salvare le mail.\n\n**4. Edinburgh Napier University.** È un’università pubblica di **Edimburgo**, in Scozia. Nella risposta va detto **dove compare nella cattura** (per esempio nel dominio degli indirizzi email, nel banner del server o nel testo dei messaggi) e quindi a chi appartiene il server o la casella: il dato va letto nel traffico.\n\nConsiderazione finale: POP3 senza TLS espone credenziali e contenuto delle mail; si dovrebbe usare POP3S (995) o STARTTLS."
+   "risposta": "**1. Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4/TCP; si filtra la sessione richiesta e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\n**a. MAC.** Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\n**c. Inizio della connessione.** Il **primo SYN** verso la porta 21 (`tcp.flags.syn==1 && tcp.flags.ack==0`): si riportano numero del frame e *Arrival Time* del livello *Frame* (data e ora; *View → Time Display Format → Date and Time of Day*).\n\n**2. Utenti e password.** Filtro `ftp.request.command == \"USER\" || ftp.request.command == \"PASS\"`, oppure *Tools → Credentials*. FTP li trasmette **in chiaro**. Per ogni coppia si dice se il login è riuscito (`230 Login successful`) o no (`530 Login incorrect`); ci possono essere più sessioni e tentativi falliti.\n\n**3. Descrizione delle sessioni.** Una per ogni connessione TCP alla porta 21 (*Statistics → Conversations* o `tcp.stream`): banner `220` del server, login, modalità attiva (`PORT`) o passiva (`PASV`/`227`), operazioni eseguite, chiusura (`QUIT`/`221`). Considerazione: credenziali e dati non sono cifrati.\n\n**4. Comandi e file.** Filtro `ftp` (controllo, TCP 21) o `ftp.request.command`; *Follow → TCP Stream* per leggere il dialogo. Comandi e risposte tipici: `USER`/`PASS` → `331`, `230` (o `530` se fallisce); `SYST`, `PWD`, `CWD`, `TYPE I/A`; `PASV` → `227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)` oppure `PORT h1,…,p2` → `200` (porta dati = p1·256 + p2); `LIST`, `RETR <file>` (download), `STOR <file>` (upload) → `150` e `226`; `QUIT` → `221`.\n\nI **file scambiati** sono i nomi dopo `RETR` (download) e `STOR` (upload), più gli elenchi prodotti da `LIST`; il contenuto si recupera con *File → Export Objects → FTP-DATA* o seguendo lo stream `ftp-data`."
   },
   {
    "n": 4,
    "argomento": "W",
    "priorita": 3,
-   "fonti": "13/07/2023 — Appello-230713-Lab.pdf",
-   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/13lug\n\nrispondere alle domande nello spazio predisposto.\n1. Lo scambio di pacchetti contiene delle sessioni HTTP:\na. Quali sono i nodi IP coinvolti? quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei diversi nodi coinvolti?\nc. Quando è avvenuta la prima connessione TCP (giorno/mese e anno)\n2. Quali sono:\na. Le pagine richieste al server\nb. Alcuni dei pacchetti che contengono le richieste HTTP e le relative risposte\nc. Nella funzione javascript debug(str), di che colore viene settato il background?",
+   "fonti": "25/03/2023 — Appello-230325-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/25mar\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione POP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione POP?\n2. Quali sono le caselle di mail interrogate\n3. Quali sono mittente e destinatario delle mail scambiate?\n4. Cosa è Edinburgh Napier University?",
    "varianti": [
     {
-     "fonte": "26/01/2024 (file esame26gen24.cap) — Appello-240126-Lab.pdf",
-     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/26gen\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nelle sessioni HTTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\nc. Quando inizia la connessione HTTP?\n2. Quali sono i file scambiati\n3. Dare una descrizione in breve delle sessioni HTTP\n4. Quali sono i titoli di almeno due pagine HTML richieste (contenuti nei tag HTML <title>)?"
+     "fonte": "23/06/2023 — Appello-230623-Lab.pdf",
+     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/23giu\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione POP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione POP?\n2. Quali sono le caselle di mail interrogate\n3. Quali sono mittente e destinatario delle mail scambiate?\n4. Cosa è Edinburgh Napier University?"
+    },
+    {
+     "fonte": "23/03/2024 — Appello-240323-Lab.pdf",
+     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/23mar\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella sessione POP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei nodi?\nc. Quando inizia la connessione POP?\n2. Quali sono le caselle di mail interrogate\n3. Quali sono mittente e destinatario delle mail scambiate?\n4. Cosa è Edinburgh Napier University?"
     }
    ],
    "concetti": [
-    "Filtro http (o http.request); Statistics → HTTP → Requests per l’elenco delle pagine",
-    "Richiesta: metodo, URI, Host, User-Agent; risposta: codice di stato, Server, Content-Type; citare i numeri di frame accoppiati",
-    "Caratteristiche: User-Agent del client e header Server del server, OUI dei MAC, TTL",
-    "Prima connessione TCP: primo SYN, data completa (giorno/mese/anno) dal livello Frame",
-    "Contenuti (JavaScript, title): Follow HTTP Stream o Export Objects → HTTP, oppure filtro http contains \"…\""
+    "Nodi: Statistics → Conversations, filtro sul protocollo; client (porta alta, SYN) e server (porta nota)",
+    "MAC dal livello Ethernet II, produttore dall’OUI; MAC del gateway se il server è su un’altra rete",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "Inizio: primo SYN della sessione, numero di frame e Arrival Time con data e ora",
+    "POP3: filtro pop, TCP 110 in chiaro; comandi USER, PASS, STAT, LIST, RETR, DELE, QUIT; risposte +OK / -ERR",
+    "Caselle interrogate = valori di USER",
+    "Mittente e destinatario dagli header From: e To: dei messaggi scaricati con RETR (Export Objects → IMF)",
+    "Edinburgh Napier: università di Edimburgo; dire dove compare nella cattura"
    ],
    "essenziali": [
     0,
     1,
     3,
-    4
+    4,
+    5,
+    6
    ],
-   "risposta": "Per i punti 1a-1c vedi la scheda delle domande comuni; per la **data** serve il formato completo (giorno/mese/anno) da *Arrival Time* del primo SYN.\n\n**2a. Pagine richieste.** Filtro `http.request` e colonna Info, oppure *Statistics → HTTP → Requests*, che elenca host e URI. Si riportano metodo (GET/POST) e percorso.\n\n**2b. Richieste e risposte.** Per ogni richiesta si cita il frame e si descrivono metodo, URI, versione, `Host`, `User-Agent`; per la risposta (Wireshark indica il frame di risposta con *[Response in frame: N]*) il **codice di stato** (200 OK, 304 Not Modified, 404…), `Server`, `Content-Type`, `Content-Length`.\n\n**2c. Contenuti della pagina.** Si apre la risposta che contiene l’HTML o il file .js con *Follow → HTTP Stream* (decomprime anche il gzip) o *File → Export Objects → HTTP*; per cercare direttamente si usa il filtro `http contains \"debug\"` o *Edit → Find Packet* (stringa, nei byte del pacchetto). Nel codice della funzione `debug(str)` si legge l’istruzione che imposta lo stile, per esempio `style.backgroundColor = …`: il colore va letto nella cattura."
+   "risposta": "**1. Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4/TCP; si filtra la sessione richiesta e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\n**a. MAC.** Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\n**c. Inizio della connessione.** Il **primo SYN** verso la porta 110 (`tcp.flags.syn==1 && tcp.flags.ack==0`): si riportano numero del frame e *Arrival Time* del livello *Frame* (data e ora; *View → Time Display Format → Date and Time of Day*).\n\n**Lettura della sessione.** Filtro `pop`, poi *Follow → TCP Stream*. POP3 è testuale e **in chiaro**: il server saluta con `+OK` (spesso con il nome del software), il client si autentica con `USER` e `PASS`, poi usa `STAT`, `LIST`/`UIDL`, `RETR n` (scarica il messaggio), `DELE n`, `QUIT`; le risposte sono `+OK` o `-ERR`.\n\n**2. Caselle interrogate.** Sono i valori dei comandi `USER` (filtro `pop.request.command == \"USER\"`), una per sessione. Le password sono visibili in chiaro (*Tools → Credentials*).\n\n**3. Mittente e destinatario.** Negli header dei messaggi scaricati con `RETR`: `From:`, `To:`, `Date:`, `Subject:` (e i `Received:`). Si possono salvare con *File → Export Objects → IMF*.\n\n**4. Edinburgh Napier University.** È un’università pubblica di **Edimburgo**, in Scozia. Va detto **dove compare nella cattura** (dominio degli indirizzi, banner del server, testo delle mail) e quindi a chi appartengono server o caselle.\n\nConsiderazione: POP3 senza TLS espone credenziali e contenuto; meglio POP3S (995) o STARTTLS."
   },
   {
    "n": 5,
    "argomento": "W",
-   "priorita": 3,
-   "fonti": "13/09/2024 (13set) — Appello-240913-Lab.pdf; 13/06/2025 (13giu, file esame-13giu25.pcap) — Appello-250613-Lab.pdf",
-   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/<pagina>\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella prima connessione TCP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\n2. Descrivere le prime due sessioni DNS\n3. Dare una descrizione in breve della sessione TLS\n4. Quali sono le richieste e le relative risposte ricevute nella sessione HTTP?",
+   "priorita": 2,
+   "fonti": "13/07/2023 — Appello-230713-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/13lug\n\nrispondere alle domande nello spazio predisposto.\n1. Lo scambio di pacchetti contiene delle sessioni HTTP:\na. Quali sono i nodi IP coinvolti? quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche dei diversi nodi coinvolti?\nc. Quando è avvenuta la prima connessione TCP (giorno/mese e anno)\n2. Quali sono:\na. Le pagine richieste al server\nb. Alcuni dei pacchetti che contengono le richieste HTTP e le relative risposte\nc. Nella funzione javascript debug(str), di che colore viene settato il background?",
    "concetti": [
-    "Prima connessione TCP: filtro tcp.stream eq 0, primo SYN",
-    "DNS: query e risposta con stesso Transaction ID, nome, tipo, risposte e TTL; per le prime due si usa l’ordine dei frame",
-    "TLS: Client Hello (versione, cipher suite offerte, SNI con il nome del sito, random), Server Hello (versione e cipher scelte)",
-    "TLS: certificato (soggetto, emittente, validità; in TLS 1.3 è cifrato), scambio chiavi, Change Cipher Spec, poi Application Data illeggibile",
-    "HTTP: filtro http, richieste (metodo, URI, Host) e risposte accoppiate (codice, Content-Type)"
+    "Nodi: Statistics → Conversations, filtro sul protocollo; client (porta alta, SYN) e server (porta nota); MAC dal livello Ethernet II",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "Prima connessione TCP: primo SYN (tcp.stream eq 0), data completa giorno/mese/anno",
+    "Pagine richieste: http.request o Statistics → HTTP → Requests",
+    "Richieste e risposte: frame accoppiati, metodo/URI/Host e codice di stato/Content-Type",
+    "Contenuti JavaScript: Follow HTTP Stream o Export Objects → HTTP, filtro http contains \"debug\""
    ],
    "essenziali": [
     0,
-    1,
     2,
     3,
-    4
+    4,
+    5
    ],
-   "risposta": "Per il punto 1 vedi la scheda delle domande comuni: la **prima connessione TCP** si isola con `tcp.stream eq 0`.\n\n**2. Prime due sessioni DNS.** Filtro `dns`; le prime due coppie query/risposta in ordine di frame. Per ciascuna: client e server DNS (UDP 53), **Transaction ID**, nome richiesto e **tipo** (spesso una A e una AAAA per lo stesso nome), flag (RD, RA), **rcode**, record di risposta (eventuali CNAME, indirizzi, **TTL**), tempo di risposta. È utile collegarle alla connessione successiva: l’indirizzo risolto è quello contattato dopo.\n\n**3. Sessione TLS.** Filtro `tls` (o `tls.handshake`):\n\n- **Client Hello**: versione proposta, **cipher suite** offerte, estensioni, in particolare la **SNI** (`server_name`), che rivela in chiaro il sito visitato;\n- **Server Hello**: versione e cipher suite **scelte** (per esempio TLS 1.2 con ECDHE-RSA-AES128-GCM-SHA256, o TLS 1.3);\n- **Certificate** (in TLS 1.2 si vede: soggetto, emittente/CA, validità; in TLS 1.3 è già cifrato), **Server Key Exchange** e **Client Key Exchange**, **Change Cipher Spec**;\n- poi solo **Application Data**: il contenuto è cifrato e non leggibile senza le chiavi.\n\nConsiderazione: dalla cattura si capisce *con chi* si parla (SNI, certificato) ma non *che cosa* si scambia.\n\n**4. Sessione HTTP.** Filtro `http`; per ogni richiesta metodo, URI, `Host`, `User-Agent`, e la risposta accoppiata con codice di stato, `Server`, `Content-Type` (*Statistics → HTTP → Request Sequences* aiuta). Spesso è un redirect (301/302) verso la versione HTTPS."
+   "risposta": "**1a. Nodi IP coinvolti e MAC.** *Statistics → Conversations*, scheda IPv4/TCP; si filtra la sessione richiesta e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\nMAC: Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**1b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\n**1c. Prima connessione TCP.** Filtro `tcp.stream eq 0`, primo SYN: *Arrival Time* del livello *Frame* con **giorno, mese e anno**.\n\n**2a. Pagine richieste.** Filtro `http.request` (colonna Info) o *Statistics → HTTP → Requests*: metodo e URI di ogni pagina.\n\n**2b. Richieste e risposte.** Per alcune richieste si cita il frame e si descrivono metodo, URI, `Host`, `User-Agent`; per la risposta (*[Response in frame: N]*) codice di stato, `Server`, `Content-Type`, `Content-Length`.\n\n**2c. Colore del background.** Si apre la risposta con l’HTML o il file .js (*Follow → HTTP Stream*, che decomprime il gzip, o *File → Export Objects → HTTP*); per trovarla subito: filtro `http contains \"debug\"` o *Edit → Find Packet* (stringa, nei byte). Nel corpo di `debug(str)` si legge l’istruzione di stile (per esempio `style.backgroundColor = …`): il colore va letto nella cattura."
   },
   {
    "n": 6,
    "argomento": "W",
-   "priorita": 3,
-   "fonti": "11/07/2024 (11lug) — Appello-240711-Lab.pdf; 02/07/2025 (2lug, file esame-2lug.pcap) — Appello-250702-Lab.pdf; 12/09/2025 (12set, file esame12set.pcap) — Appello-250912-Lab.pdf",
-   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/<pagina>\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella prima connessione TCP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\n2. Quali sono i file richiesti?\n3. Dare una descrizione in breve della sessione\n4. Qual è il tentativo di phishing che si sta mettendo in atto?",
+   "priorita": 2,
+   "fonti": "26/01/2024 (file esame26gen24.cap) — Appello-240126-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/26gen\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nelle sessioni HTTP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\nc. Quando inizia la connessione HTTP?\n2. Quali sono i file scambiati\n3. Dare una descrizione in breve delle sessioni HTTP\n4. Quali sono i titoli di almeno due pagine HTML richieste (contenuti nei tag HTML <title>)?",
    "concetti": [
-    "Prima connessione TCP: tcp.stream eq 0; client, server, MAC, User-Agent, header Server",
-    "File richiesti: http.request, Statistics → HTTP → Requests, Export Objects → HTTP",
-    "Descrizione: ordine delle richieste, codici di risposta, redirect, contenuti scaricati",
-    "Phishing: dominio nell’header Host diverso da quello del servizio imitato (typosquatting, sottodomini ingannevoli), pagina di login copiata, form che invia credenziali con POST, eventuali allegati o link",
-    "Prove da citare: frame della pagina, title, campi del form, eventuale POST con credenziali in chiaro"
+    "Nodi: Statistics → Conversations, filtro sul protocollo; client (porta alta, SYN) e server (porta nota)",
+    "MAC dal livello Ethernet II, produttore dall’OUI; MAC del gateway se il server è su un’altra rete",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "Inizio: primo SYN della sessione, numero di frame e Arrival Time con data e ora",
+    "File scambiati: File → Export Objects → HTTP (nome, tipo, dimensione, host)",
+    "Descrizione delle sessioni: richieste e risposte in ordine, codici di stato, redirect, contenuti",
+    "Titoli: filtro http contains \"<title>\" o Find Packet, oppure Follow HTTP Stream sulle risposte HTML"
    ],
    "essenziali": [
     0,
     1,
     3,
-    4
+    4,
+    5,
+    6
    ],
-   "risposta": "Per il punto 1 vedi la scheda delle domande comuni (`tcp.stream eq 0`). I file esame-2lug.pcap ed esame12set.pcap sono identici: le risposte coincidono.\n\n**2. File richiesti.** Filtro `http.request` o *Statistics → HTTP → Requests*; per vederli e salvarli *File → Export Objects → HTTP* (nome, tipo, dimensione, host). Si elencano pagine HTML, script, immagini, eventuali file scaricati.\n\n**3. Descrizione della sessione.** Si racconta in ordine: risoluzione DNS del nome, apertura della connessione, richieste e risposte (codici 200, redirect 301/302, 404), che cosa viene scaricato e se l’utente invia dati (richieste `POST`).\n\n**4. Il tentativo di phishing.** Gli indizi da cercare e citare:\n\n- il **dominio** nell’header `Host` o nei link: simile ma diverso da quello del servizio imitato (lettere scambiate, sottodomini ingannevoli come `paypal.com.sito-strano.xyz`, IP al posto del nome);\n- una **pagina che imita** un servizio noto (banca, posta, social): `<title>`, loghi, testo copiato;\n- un **form di login** il cui `action` invia le credenziali a un server dell’attaccante, spesso in **HTTP in chiaro**; se c’è una `POST`, le credenziali si leggono nel corpo;\n- testi che spingono all’urgenza (account sospeso, verifica richiesta), link o allegati sospetti.\n\nLa risposta deve dire **quale servizio viene imitato**, **da quale dominio/server**, e **quali dati** si cerca di rubare, citando i frame."
+   "risposta": "**1. Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4/TCP; si filtra la sessione richiesta e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\n**a. MAC.** Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\n**c. Inizio della connessione.** Il **primo SYN** verso la porta 80 (`tcp.flags.syn==1 && tcp.flags.ack==0`): si riportano numero del frame e *Arrival Time* del livello *Frame* (data e ora; *View → Time Display Format → Date and Time of Day*).\n\n**2. File scambiati.** *File → Export Objects → HTTP*: elenca ogni oggetto trasferito con nome, tipo (text/html, image/png, application/javascript…), dimensione e host, e permette di salvarli. In alternativa `http.request` per gli URI.\n\n**3. Descrizione delle sessioni.** Per ogni connessione TCP (porta 80) si racconta in ordine: richieste (metodo, URI, `Host`, `User-Agent`), risposte (codice 200, redirect 301/302, 304, 404; `Server`, `Content-Type`), che cosa viene scaricato. *Statistics → HTTP → Request Sequences* aiuta a vedere l’ordine.\n\n**4. Titoli delle pagine.** Filtro `http contains \"<title>\"` o *Edit → Find Packet* (stringa `<title>`, nei byte del pacchetto); in alternativa *Follow → HTTP Stream* sulle risposte `text/html` (se il corpo è compresso, Wireshark lo mostra decompresso nel dettaglio). Si riportano almeno due titoli con il frame in cui compaiono."
   },
   {
    "n": 7,
+   "argomento": "W",
+   "priorita": 3,
+   "fonti": "13/09/2024 — Appello-240913-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/13set\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella prima connessione TCP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\n2. Descrivere le prime due sessioni DNS\n3. Dare una descrizione in breve della sessione TLS\n4. Quali sono le richieste e le relative risposte ricevute nella sessione HTTP?",
+   "varianti": [
+    {
+     "fonte": "13/06/2025 (file esame-13giu25.pcap) — Appello-250613-Lab.pdf",
+     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/13giu\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella prima connessione TCP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\n2. Descrivere le prime due sessioni DNS\n3. Dare una descrizione in breve della sessione TLS\n4. Quali sono le richieste e le relative risposte ricevute nella sessione HTTP?"
+    }
+   ],
+   "concetti": [
+    "Prima connessione TCP: tcp.stream eq 0, primo SYN; client e server",
+    "MAC dal livello Ethernet II, produttore dall’OUI; MAC del gateway se il server è su un’altra rete",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "DNS: le prime due coppie query/risposta, Transaction ID, nome, tipo, risposte e TTL",
+    "TLS: Client Hello (versione, cipher suite offerte, SNI), Server Hello (versione e cipher scelte), certificato, scambio chiavi, poi Application Data cifrato",
+    "HTTP: richieste (metodo, URI, Host) e risposte accoppiate (codice, Content-Type)"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3,
+    4,
+    5
+   ],
+   "risposta": "**1. Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4/TCP; la **prima connessione TCP** si isola con `tcp.stream eq 0` e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\n**a. MAC.** Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\n**2. Prime due sessioni DNS.** Filtro `dns`; le prime due coppie query/risposta in ordine di frame. Per ciascuna: client e server DNS (UDP 53), **Transaction ID**, nome richiesto e **tipo** (spesso A e AAAA per lo stesso nome), flag (RD, RA), **rcode**, record di risposta (CNAME, indirizzi, **TTL**). L’indirizzo risolto è quello contattato subito dopo.\n\n**3. Sessione TLS.** Filtro `tls`:\n\n- **Client Hello**: versione proposta, **cipher suite** offerte, estensioni, in particolare la **SNI** (`server_name`), che rivela in chiaro il sito;\n- **Server Hello**: versione e cipher suite **scelte**;\n- **Certificate** (in TLS 1.2 visibile: soggetto, CA emittente, validità; in TLS 1.3 già cifrato), scambio delle chiavi, **Change Cipher Spec**;\n- poi solo **Application Data**, illeggibile senza le chiavi.\n\n**4. Sessione HTTP.** Filtro `http`: per ogni richiesta metodo, URI, `Host`, `User-Agent`; per la risposta accoppiata codice di stato, `Server`, `Content-Type`. Spesso è un redirect (301/302) verso HTTPS."
+  },
+  {
+   "n": 8,
+   "argomento": "W",
+   "priorita": 3,
+   "fonti": "11/07/2024 — Appello-240711-Lab.pdf",
+   "domanda": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/11lug\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella prima connessione TCP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\n2. Quali sono i file richiesti?\n3. Dare una descrizione in breve della sessione\n4. Qual è il tentativo di phishing che si sta mettendo in atto?",
+   "varianti": [
+    {
+     "fonte": "02/07/2025 (file esame-2lug.pcap) — Appello-250702-Lab.pdf",
+     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/2lug\n\ncommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella prima connessione TCP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\n2. Quali sono i file richiesti?\n3. Dare una descrizione in breve della sessione\n4. Qual è il tentativo di phishing che si sta mettendo in atto?"
+    },
+    {
+     "fonte": "12/09/2025 (file esame12set.pcap) — Appello-250912-Lab.pdf",
+     "testo": "Esaminando il traffico reso disponibile alla pagina: https://homes.di.unimi.it/cimato/SSR/esame/12set\n\nCommentare e fare considerazioni su:\n1. Quali sono i nodi IP coinvolti nella prima connessione TCP?\na. quali sono i MAC dei dispositivi coinvolti?\nb. Quali sono le caratteristiche hardware/software dei nodi server e client?\n2. Quali sono i file richiesti?\n3. Dare una descrizione in breve della sessione\n4. Qual è il tentativo di phishing che si sta mettendo in atto?"
+    }
+   ],
+   "concetti": [
+    "Prima connessione TCP: tcp.stream eq 0, primo SYN; client e server",
+    "MAC dal livello Ethernet II, produttore dall’OUI; MAC del gateway se il server è su un’altra rete",
+    "Caratteristiche: banner/header Server del server, User-Agent o SYST del client, TTL, OUI",
+    "File richiesti: http.request, Statistics → HTTP → Requests, Export Objects → HTTP",
+    "Descrizione: DNS, connessione, richieste e risposte in ordine, eventuali POST",
+    "Phishing: dominio ingannevole nell’Host, pagina che imita un servizio noto, form che invia le credenziali (POST, spesso in chiaro); dire servizio imitato, server e dati rubati"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3,
+    5
+   ],
+   "risposta": "**1. Nodi IP coinvolti.** *Statistics → Conversations*, scheda IPv4/TCP; la **prima connessione TCP** si isola con `tcp.stream eq 0` e si leggono sorgente e destinazione. Si dice chi è il **client** (porta effimera alta, manda il SYN) e chi il **server** (porta nota), e se gli IP sono privati (10/8, 172.16/12, 192.168/16) o pubblici.\n\n**a. MAC.** Livello *Ethernet II* del pacchetto (oppure *Statistics → Endpoints → Ethernet*). Con la risoluzione dei nomi si vede il produttore dall’OUI (`CadmusCo_` = VirtualBox, `VMware_`, `Apple_`…). Se il server è su un’altra rete, il MAC che si vede è quello del **router/gateway**.\n\n**b. Caratteristiche dei nodi.** Produttore della scheda dal MAC; per il **server** il banner (`220` dell’FTP, `+OK` del POP) o l’header HTTP `Server:`; per il **client** l’header `User-Agent` (sistema operativo e browser) o il comando FTP `SYST`; il **TTL** iniziale (circa 64 Linux, 128 Windows, 255 apparati di rete).\n\nI file esame-2lug.pcap ed esame12set.pcap sono identici: le risposte coincidono.\n\n**2. File richiesti.** Filtro `http.request` o *Statistics → HTTP → Requests*; per vederli e salvarli *File → Export Objects → HTTP* (nome, tipo, dimensione, host).\n\n**3. Descrizione della sessione.** In ordine: risoluzione DNS del nome, apertura della connessione, richieste e risposte (200, redirect 301/302, 404), che cosa viene scaricato, se l’utente invia dati (`POST`).\n\n**4. Il tentativo di phishing.** Indizi da cercare e citare con i frame:\n\n- il **dominio** nell’header `Host` o nei link, simile ma diverso da quello del servizio imitato (lettere scambiate, sottodomini ingannevoli, IP al posto del nome);\n- una **pagina che imita** un servizio noto (banca, posta, social): `<title>`, loghi, testo copiato;\n- un **form di login** il cui `action` manda le credenziali a un server dell’attaccante, spesso in HTTP in chiaro; nella `POST` si leggono i dati inviati;\n- testi che spingono all’urgenza, link o allegati sospetti.\n\nLa risposta deve dire **quale servizio** viene imitato, **da quale dominio/server** e **quali dati** si cerca di rubare."
+  },
+  {
+   "n": 9,
    "argomento": "F",
    "priorita": 3,
    "fonti": "26/01/2023 — Appello-230126-Lab.pdf; 25/03/2023 — Appello-230325-Lab.pdf",
@@ -166,10 +253,10 @@
    "varianti": [
     {
      "fonte": "21/02/2025 — Appello-250221-Lab.pdf",
-     "testo": "Stesso elenco di requisiti, seguito da: «Utilizzare la seguente tabella per descrivere le regole del firewall.» (tabella Direz. / IP Sorg / IP Dest / Protoc. / Porta Sorg / Porta Dest / Flag ACK / Azione)"
+     "testo": "- La sottorete degli sviluppatori contiene i nodi PC1, PC2 e PC3\n- La sottorete della segreteria contiene i nodi PC4, PC5 e PC6\n- La sottorete dei servizi contiene un web server (HTTPS) e un database (HTTPS e porta TCP 5432) e dei servizi per la segreteria (HTTPS)\n- I PC della segreteria non hanno accesso ai PC degli sviluppatori e viceversa\n- Gli sviluppatori e il web server hanno accesso al database\n- La segreteria ha accesso al web server e ai servizi segreteria\n- Il web server è esposto a Internet\n- Il restante traffico deve essere vietato\nUtilizzare la seguente tabella per descrivere le regole del firewall."
     }
    ],
-   "materiale": "![Topologia sviluppatori / segreteria / servizi](mazzi/img/sicurezza-reti/l-topologia-sviluppatori.png)\n\n*Topologia sviluppatori / segreteria / servizi*",
+   "materiale": "![Topologia sviluppatori / segreteria / servizi](mazzi/img/sicurezza-reti/l-topologia-sviluppatori.png)\n\n*Topologia sviluppatori / segreteria / servizi*\n\n**Tabella del compito** (da compilare a mano):\n\n| Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|\n|  |  |  |  |  |  |  |  |",
    "concetti": [
     "Indirizzi: sviluppatori 10.0.0.0/24 (eth0), segreteria 10.0.1.0/24 (eth1), servizi 10.0.4.0/24 (eth2: DB .10, web .11, servizi segreteria .12), Internet su eth3",
     "Sviluppatori → database su TCP 443 e 5432, con le regole di risposta (ACK=1)",
@@ -187,7 +274,7 @@
    "risposta": "**Indirizzi** (dalla figura): sviluppatori **10.0.0.0/24** su eth0; segreteria **10.0.1.0/24** su eth1; servizi **10.0.4.0/24** su eth2, con database **10.0.4.10**, web server **10.0.4.11**, servizi segreteria **10.0.4.12**; Internet su eth3 (75.23.47.1). Nella figura ci sono refusi (due «PC2», PC5 e PC6 con lo stesso IP): conviene usare le sottoreti intere.\n\n| # | Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|---|\n| 1 | Svil → Servizi | 10.0.0.0/24 | 10.0.4.10 | TCP | >1023 | 443 | * | Permit |\n| 2 | Servizi → Svil | 10.0.4.10 | 10.0.0.0/24 | TCP | 443 | >1023 | 1 | Permit |\n| 3 | Svil → Servizi | 10.0.0.0/24 | 10.0.4.10 | TCP | >1023 | 5432 | * | Permit |\n| 4 | Servizi → Svil | 10.0.4.10 | 10.0.0.0/24 | TCP | 5432 | >1023 | 1 | Permit |\n| 5 | Segr → Servizi | 10.0.1.0/24 | 10.0.4.11 | TCP | >1023 | 443 | * | Permit |\n| 6 | Servizi → Segr | 10.0.4.11 | 10.0.1.0/24 | TCP | 443 | >1023 | 1 | Permit |\n| 7 | Segr → Servizi | 10.0.1.0/24 | 10.0.4.12 | TCP | >1023 | 443 | * | Permit |\n| 8 | Servizi → Segr | 10.0.4.12 | 10.0.1.0/24 | TCP | 443 | >1023 | 1 | Permit |\n| 9 | Internet (eth3) → Servizi | * | 10.0.4.11 | TCP | >1023 | 443 | * | Permit |\n| 10 | Servizi → Internet (eth3) | 10.0.4.11 | * | TCP | 443 | >1023 | 1 | Permit |\n| 11 | * | * | * | * | * | * | * | Deny |\n\nLegenda: «>1023» = porte effimere del client; «\\*» = qualsiasi; Flag ACK «\\*» = qualsiasi (pacchetti di apertura e successivi), «1» = solo segmenti con ACK (risposte). Le regole si leggono in ordine e l’ultima vieta tutto il resto (default deny).\n\n**Note da scrivere all’esame:**\n\n- **web server → database**: sono nella stessa sottorete e passano dallo switch, non dal firewall: non serve (e non è possibile) una regola sul firewall.\n- **segreteria ↔ sviluppatori** e qualunque altro flusso: vietati dalla regola finale, senza regole esplicite.\n- **web esposto a Internet**: 10.0.4.11 è privato, quindi il firewall deve fare **DNAT** (port forwarding) dall’IP pubblico 75.23.47.1:443 a 10.0.4.11:443; la regola di filtro usa l’indirizzo interno. La colonna Direz. con l’interfaccia eth3 impedisce che la regola 9 apra il web anche alle reti interne con «IP Sorg = \\*».\n- Con un firewall stateful le regole di risposta (ACK=1) si sostituiscono con una sola regola ESTABLISHED,RELATED."
   },
   {
-   "n": 8,
+   "n": 10,
    "argomento": "F",
    "priorita": 2,
    "fonti": "17/02/2023 — Appello-230217-Lab.pdf; 13/07/2023 — Appello-230713-Lab.pdf",
@@ -209,12 +296,12 @@
    "risposta": "**Indirizzi** (dalla figura): reception **10.0.0.0/24** su eth2 (PC1 .10, PC2 .11); servizi **10.0.4.0/24** su eth1, con database **10.0.4.10**, servizio di autenticazione **10.0.4.11**, backup **10.0.4.15**; rete guests su eth0, con l’AP **10.0.1.10** e i telefoni in **192.168.4.0/24**; Internet su wan0 (75.23.48.1).\n\n| # | Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|---|\n| 1 | Recep → Servizi | 10.0.0.0/24 | 10.0.4.15 | TCP | >1023 | 443 | * | Permit |\n| 2 | Servizi → Recep | 10.0.4.15 | 10.0.0.0/24 | TCP | 443 | >1023 | 1 | Permit |\n| 3 | Recep → Servizi | 10.0.0.0/24 | 10.0.4.15 | TCP | >1023 | 445 | * | Permit |\n| 4 | Servizi → Recep | 10.0.4.15 | 10.0.0.0/24 | TCP | 445 | >1023 | 1 | Permit |\n| 5 | Recep → Servizi | 10.0.0.0/24 | 10.0.4.11 | TCP | >1023 | 443 | * | Permit |\n| 6 | Servizi → Recep | 10.0.4.11 | 10.0.0.0/24 | TCP | 443 | >1023 | 1 | Permit |\n| 7 | Guests (eth0) → Servizi | 10.0.1.10 | 10.0.4.11 | TCP | >1023 | 443 | * | Permit |\n| 8 | Servizi → Guests (eth0) | 10.0.4.11 | 10.0.1.10 | TCP | 443 | >1023 | 1 | Permit |\n| 9 | * | * | * | * | * | * | * | Deny |\n\nLegenda: «>1023» = porte effimere del client; «\\*» = qualsiasi; Flag ACK «\\*» = qualsiasi (pacchetti di apertura e successivi), «1» = solo segmenti con ACK (risposte). Le regole si leggono in ordine e l’ultima vieta tutto il resto (default deny).\n\nNote: il testo di queste due prove non dice esplicitamente che il resto è vietato, ma la politica corretta è comunque **default deny**. Il database non deve essere raggiungibile da reception né dai guest. L’AP comunica con il servizio di autenticazione con il proprio indirizzo 10.0.1.10."
   },
   {
-   "n": 9,
+   "n": 11,
    "argomento": "F",
    "priorita": 3,
    "fonti": "11/07/2024 — Appello-240711-Lab.pdf; 02/07/2025 — Appello-250702-Lab.pdf; 12/09/2025 — Appello-250912-Lab.pdf",
    "domanda": "- La sottorete della reception contiene i nodi PC1 e PC2\n- La sottorete dei servizi contiene un server di backup (HTTPS e TCP 445), un servizio di autenticazione degli AP (HTTPS) e un database (TCP 5432)\n- La sottorete reception può accedere al server di backup e al servizio di autenticazione\n- La sottorete guests contiene un AP WiFi in modalità bridge\n- L'AP WiFi comunica con il servizio di autenticazione per registrare gli accessi\n- L'AP WiFi comunica con il servizio di autenticazione per registrare gli accessi\n- I dispositivi connessi all'AP WiFi possono comunicare solo con Internet\n- Il servizio di autenticazione comunica con il database\n- Il server di backup è esposto a Internet sulla porta 5000\n- Il restante traffico deve essere vietato\n\nUtilizzare esclusivamente la seguente tabella per descrivere le regole del firewall",
-   "materiale": "![Topologia reception / servizi / guests](mazzi/img/sicurezza-reti/l-topologia-reception.png)\n\n*Topologia reception / servizi / guests*",
+   "materiale": "![Topologia reception / servizi / guests](mazzi/img/sicurezza-reti/l-topologia-reception.png)\n\n*Topologia reception / servizi / guests*\n\n**Tabella del compito** (da compilare a mano):\n\n| Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|\n|  |  |  |  |  |  |  |  |",
    "concetti": [
     "Reception → backup (TCP 443 e 445) e → autenticazione (TCP 443), con risposte",
     "AP 10.0.1.10 → autenticazione TCP 443",
@@ -233,7 +320,7 @@
    "risposta": "Stessa topologia della scheda precedente (reception 10.0.0.0/24, servizi 10.0.4.0/24 con DB .10, auth .11, backup .15, AP 10.0.1.10, guest 192.168.4.0/24, Internet su wan0), con requisiti in più.\n\n| # | Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|---|\n| 1 | Recep → Servizi | 10.0.0.0/24 | 10.0.4.15 | TCP | >1023 | 443 | * | Permit |\n| 2 | Servizi → Recep | 10.0.4.15 | 10.0.0.0/24 | TCP | 443 | >1023 | 1 | Permit |\n| 3 | Recep → Servizi | 10.0.0.0/24 | 10.0.4.15 | TCP | >1023 | 445 | * | Permit |\n| 4 | Servizi → Recep | 10.0.4.15 | 10.0.0.0/24 | TCP | 445 | >1023 | 1 | Permit |\n| 5 | Recep → Servizi | 10.0.0.0/24 | 10.0.4.11 | TCP | >1023 | 443 | * | Permit |\n| 6 | Servizi → Recep | 10.0.4.11 | 10.0.0.0/24 | TCP | 443 | >1023 | 1 | Permit |\n| 7 | Guests (eth0) → Servizi | 10.0.1.10 | 10.0.4.11 | TCP | >1023 | 443 | * | Permit |\n| 8 | Servizi → Guests (eth0) | 10.0.4.11 | 10.0.1.10 | TCP | 443 | >1023 | 1 | Permit |\n| 9 | Guests (eth0) → Internet (wan0) | 192.168.4.0/24 | * | * | * | * | * | Permit |\n| 10 | Internet (wan0) → Guests (eth0) | * | 192.168.4.0/24 | TCP | * | >1023 | 1 | Permit |\n| 11 | Internet (wan0) → Guests (eth0) | * | 192.168.4.0/24 | UDP | 53 | >1023 | – | Permit |\n| 12 | Internet (wan0) → Servizi | * | 10.0.4.15 | TCP | >1023 | 5000 | * | Permit |\n| 13 | Servizi → Internet (wan0) | 10.0.4.15 | * | TCP | 5000 | >1023 | 1 | Permit |\n| 14 | * | * | * | * | * | * | * | Deny |\n\nLegenda: «>1023» = porte effimere del client; «\\*» = qualsiasi; Flag ACK «\\*» = qualsiasi (pacchetti di apertura e successivi), «1» = solo segmenti con ACK (risposte). Le regole si leggono in ordine e l’ultima vieta tutto il resto (default deny).\n\n**Note da scrivere all’esame:**\n\n- **Guest solo verso Internet**: le regole 9-11 usano le interfacce (uscita su wan0), così i guest **non** raggiungono reception e servizi, che restano coperti dalla regola finale. Gli indirizzi 192.168.4.0/24 sono privati: serve **NAT/masquerade** in uscita su wan0. Con un filtro stateless le risposte UDP (DNS) vanno aperte a parte (regola 11); con un firewall stateful basta ESTABLISHED,RELATED. Se l’AP fa NAT invece che bridge, al posto di 192.168.4.0/24 si scrive l’indirizzo dell’AP 10.0.1.10.\n- **Autenticazione → database**: entrambi in 10.0.4.0/24, il traffico non attraversa il firewall: nessuna regola.\n- **Backup esposto sulla porta 5000**: DNAT dall’IP pubblico 75.23.48.1:5000 al backup (sulla 5000, o sulla 443 se si intende un port forwarding 5000 → 443: va dichiarata l’ipotesi).\n- Il requisito sull’AP è ripetuto due volte nel testo: è un refuso."
   },
   {
-   "n": 10,
+   "n": 12,
    "argomento": "F",
    "priorita": 3,
    "fonti": "23/06/2023 — Appello-230623-Lab.pdf; 12/01/2024 — Appello-240112-Lab.pdf",
@@ -256,7 +343,7 @@
    "risposta": "**Indirizzi** (dalla figura): docenti **10.0.0.0/24** su eth0 (pc1 .20, pc2 .21, **pc3 .22**); studenti **10.0.1.0/24** su eth1 (pc4 .20, pc5 .21, pc6 .22); DMZ **10.0.3.0/24** su eth3 con il server **10.0.3.11** (web, e per ipotesi anche la posta, visto che in figura c’è una sola macchina); Internet su eth2 (75.23.47.1).\n\n```\n# politica di default: vieta tutto il traffico inoltrato\niptables -P FORWARD DROP\n# risposte e connessioni collegate di tutte le connessioni permesse\niptables -A FORWARD -m state --state ESTABLISHED,RELATED -j ACCEPT\n\n# 1. solo i docenti usano la posta (server in DMZ 10.0.3.11)\n#    SMTP 25/587 per inviare, IMAPS 993 o POP3S 995 per ricevere\niptables -A FORWARD -p tcp -s 10.0.0.0/24 -d 10.0.3.11 -m multiport --dports 25,587,993,995 -m state --state NEW -j ACCEPT\n#    il server di posta scambia mail con Internet via SMTP\niptables -A FORWARD -p tcp -s 10.0.3.11 -o eth2 --dport 25 -m state --state NEW -j ACCEPT\niptables -A FORWARD -p tcp -i eth2 -d 10.0.3.11 --dport 25 -m state --state NEW -j ACCEPT\n\n# 2. studenti verso l'esterno solo su HTTPS (+ DNS per risolvere i nomi)\niptables -A FORWARD -p tcp -s 10.0.1.0/24 -o eth2 --dport 443 -m state --state NEW -j ACCEPT\niptables -A FORWARD -p udp -s 10.0.1.0/24 -o eth2 --dport 53 -j ACCEPT\n\n# 3. docenti e studenti non comunicano: coperto dalla policy DROP\n#    (regole esplicite, se si vogliono rendere evidenti)\niptables -I FORWARD -s 10.0.0.0/24 -d 10.0.1.0/24 -j DROP\niptables -I FORWARD -s 10.0.1.0/24 -d 10.0.0.0/24 -j DROP\n\n# 4. solo pc3 (10.0.0.22) in telnet verso la DMZ\niptables -A FORWARD -p tcp -s 10.0.0.22 -d 10.0.3.0/24 --dport 23 -m state --state NEW -j ACCEPT\n\n# servizi della DMZ descritti nel testo\niptables -A FORWARD -p tcp -i eth2 -d 10.0.3.11 --dport 443 -m state --state NEW -j ACCEPT   # sito pubblico solo https\niptables -A FORWARD -p tcp -s 10.0.1.0/24 -d 10.0.3.11 --dport 8000 -m state --state NEW -j ACCEPT   # portale studenti\n```\n\n**Note:**\n\n- Si lavora sulla catena **FORWARD**, perché il router instrada il traffico tra le reti.\n- **Protocolli di posta**: SMTP (25, o 587 per l’invio dai client) per inviare, IMAP (143, cifrato 993) o POP3 (110, cifrato 995) per leggere. Gli studenti non hanno regole verso il server di posta, quindi la policy DROP glielo vieta.\n- `-o eth2`/`-i eth2` limitano le regole all’interfaccia verso Internet: senza, la regola degli studenti su 443 aprirebbe anche la DMZ e la rete docenti.\n- Le regole `-I` (insert) di DROP tra docenti e studenti sono ridondanti con la policy, ma rendono esplicito il requisito e restano in testa.\n- Le ultime due regole applicano i servizi descritti nel testo (sito pubblico solo https, portale studenti 8000): se si interpreta il testo diversamente, va dichiarata l’ipotesi."
   },
   {
-   "n": 11,
+   "n": 13,
    "argomento": "F",
    "priorita": 3,
    "fonti": "26/01/2024 — Appello-240126-Lab.pdf",
@@ -264,10 +351,10 @@
    "varianti": [
     {
      "fonte": "23/03/2024 — Appello-240323-Lab.pdf",
-     "testo": "Stesso testo, con «Utilizzare la seguente tabella per descrivere le regole del firewall o scrivere le regole IPtables» e la stessa domanda finale sullo stato della connessione."
+     "testo": "In riferimento alla topologia di rete in figura\n- Il server Web ospita http, https, RPC e FTP passivo\n- Il server di posta ospita SMTP\n- Il server DNS è spento\nConfigurare il firewall su Router 1 in modo che:\n- Solo la lan può accedere ai servizi RPC nella DMZ.\n- http e https del Web Server sono accessibili solo da fuori così come FTP passivo (indicare le porte utilizzate per configurarlo)\n- Il server di posta deve funzionare correttamente secondo SMTP\nUtilizzare la seguente tabella per descrivere le regole del firewall o scrivere le regole IPtables\nPuò essere utile indicare lo stato della connessione? Se si su quali regole e perché?"
     }
    ],
-   "materiale": "![Topologia Router 1 / DMZ / LAN](mazzi/img/sicurezza-reti/l-topologia-router1.png)\n\n*Topologia Router 1 / DMZ / LAN*",
+   "materiale": "![Topologia Router 1 / DMZ / LAN](mazzi/img/sicurezza-reti/l-topologia-router1.png)\n\n*Topologia Router 1 / DMZ / LAN*\n\n**Tabella del compito** (da compilare a mano):\n\n| Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|\n|  |  |  |  |  |  |  |  |",
    "concetti": [
     "HTTP 80 e HTTPS 443 verso 10.0.1.10 solo dall’interfaccia esterna (eth0)",
     "FTP passivo solo da fuori: controllo TCP 21, dati verso un intervallo di porte alte configurato sul server (es. 50000-50100)",
@@ -286,12 +373,12 @@
    "risposta": "**Indirizzi** (dalla figura): esterno (ext1, Internet) su **eth0** di router1 (10.0.0.1, ext1 10.0.0.20); DMZ **10.0.1.0/24** su eth1, con serverWeb **10.0.1.10**, dns **10.0.1.11**, serverPosta **10.0.1.12**; LAN **10.0.2.0/24** su eth2, con pc1 **10.0.2.20**, pc2 **10.0.2.21**, pc3 **10.0.2.22**.\n\n| # | Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|---|\n| 1 | Est (eth0) → DMZ | * | 10.0.1.10 | TCP | >1023 | 80 | * | Permit |\n| 2 | DMZ → Est (eth0) | 10.0.1.10 | * | TCP | 80 | >1023 | 1 | Permit |\n| 3 | Est (eth0) → DMZ | * | 10.0.1.10 | TCP | >1023 | 443 | * | Permit |\n| 4 | DMZ → Est (eth0) | 10.0.1.10 | * | TCP | 443 | >1023 | 1 | Permit |\n| 5 | Est (eth0) → DMZ | * | 10.0.1.10 | TCP | >1023 | 21 | * | Permit |\n| 6 | DMZ → Est (eth0) | 10.0.1.10 | * | TCP | 21 | >1023 | 1 | Permit |\n| 7 | Est (eth0) → DMZ | * | 10.0.1.10 | TCP | >1023 | 50000-50100 | * | Permit |\n| 8 | DMZ → Est (eth0) | 10.0.1.10 | * | TCP | 50000-50100 | >1023 | 1 | Permit |\n| 9 | LAN → DMZ | 10.0.2.0/24 | 10.0.1.10 | TCP | >1023 | 111 | * | Permit |\n| 10 | DMZ → LAN | 10.0.1.10 | 10.0.2.0/24 | TCP | 111 | >1023 | 1 | Permit |\n| 11 | LAN → DMZ | 10.0.2.0/24 | 10.0.1.10 | UDP | >1023 | 111 | – | Permit |\n| 12 | DMZ → LAN | 10.0.1.10 | 10.0.2.0/24 | UDP | 111 | >1023 | – | Permit |\n| 13 | Est (eth0) → DMZ | * | 10.0.1.12 | TCP | >1023 | 25 | * | Permit |\n| 14 | DMZ → Est (eth0) | 10.0.1.12 | * | TCP | 25 | >1023 | 1 | Permit |\n| 15 | DMZ → Est (eth0) | 10.0.1.12 | * | TCP | >1023 | 25 | * | Permit |\n| 16 | Est (eth0) → DMZ | * | 10.0.1.12 | TCP | 25 | >1023 | 1 | Permit |\n| 17 | LAN → DMZ | 10.0.2.0/24 | 10.0.1.12 | TCP | >1023 | 25 | * | Permit |\n| 18 | DMZ → LAN | 10.0.1.12 | 10.0.2.0/24 | TCP | 25 | >1023 | 1 | Permit |\n| 19 | * | * | * | * | * | * | * | Deny |\n\nLegenda: «>1023» = porte effimere del client; «\\*» = qualsiasi; Flag ACK «\\*» = qualsiasi (pacchetti di apertura e successivi), «1» = solo segmenti con ACK (risposte). Le regole si leggono in ordine e l’ultima vieta tutto il resto (default deny).\n\n**Porte FTP passivo**: 21 per il canale di controllo; per i dati il server comunica con `227 Entering Passive Mode` una porta alta su cui il client si connette. Per poterle filtrare si configura sul server un intervallo fisso (per esempio `pasv_min_port=50000`, `pasv_max_port=50100` in vsftpd) e lo si apre sul firewall (regole 7-8).\n\n**Note**: «solo da fuori» significa che le regole 1-8 valgono solo per i pacchetti che entrano da eth0, quindi la LAN non raggiunge HTTP, HTTPS e FTP. Per l’RPC si apre il portmapper (111 TCP e UDP); i servizi RPC veri usano porte dinamiche (vedi la domanda sullo stato). Le regole 15-16 servono perché il server di posta, per inviare, apre lui la connessione SMTP verso i server esterni. Il DNS è spento: nessuna regola.\n\n**Può essere utile indicare lo stato della connessione?** Sì. Con un firewall stateful:\n\n- tutte le regole di **risposta** (ACK=1) si sostituiscono con una sola regola `ESTABLISHED,RELATED`; è anche più sicuro, perché un filtro basato solo sul flag ACK lascia passare segmenti con ACK forgiati (ACK scan), mentre lo stato accetta solo pacchetti di connessioni realmente aperte;\n- per l’**FTP passivo** (regole 7-8) non serve aprire un intervallo di porte alte: il modulo di tracciamento FTP riconosce la connessione dati come **RELATED** alla connessione di controllo e la ammette solo per il tempo necessario;\n- lo stesso vale per i servizi **RPC**, le cui porte sono assegnate dinamicamente dal portmapper."
   },
   {
-   "n": 12,
+   "n": 14,
    "argomento": "F",
    "priorita": 2,
    "fonti": "23/02/2024 — Appello-240223-Lab.pdf",
    "domanda": "Il server Web ospita http, https\nIl server di posta ospita SMTP e pop3\nIl server DNS è spento\nConfigurare il firewall su Router 1 in modo che\n- http e https del Web Server siano accessibili solo da fuori (indicare le porte utilizzate per configurarlo)\n- Un portale su 8080 sul server Web sia accessibile solo dal PC1\n- Il server di posta deve funzionare correttamente (inviare e ricevere) ma permettere di scaricare la posta solo dalla LAN.\nUtilizzare la seguente tabella per descrivere le regole del firewall.\nPuò essere utile indicare lo stato della connessione? Se si su quali regole della tabella e perché?",
-   "materiale": "![Topologia Router 1 / DMZ / LAN](mazzi/img/sicurezza-reti/l-topologia-router1.png)\n\n*Topologia Router 1 / DMZ / LAN*",
+   "materiale": "![Topologia Router 1 / DMZ / LAN](mazzi/img/sicurezza-reti/l-topologia-router1.png)\n\n*Topologia Router 1 / DMZ / LAN*\n\n**Tabella del compito** (da compilare a mano):\n\n| Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|\n|  |  |  |  |  |  |  |  |",
    "concetti": [
     "HTTP 80 e HTTPS 443 verso 10.0.1.10 solo da eth0 (esterno)",
     "Portale 8080 solo da PC1 (10.0.2.20) verso 10.0.1.10",
@@ -308,12 +395,12 @@
    "risposta": "**Indirizzi** (dalla figura): esterno (ext1, Internet) su **eth0** di router1 (10.0.0.1, ext1 10.0.0.20); DMZ **10.0.1.0/24** su eth1, con serverWeb **10.0.1.10**, dns **10.0.1.11**, serverPosta **10.0.1.12**; LAN **10.0.2.0/24** su eth2, con pc1 **10.0.2.20**, pc2 **10.0.2.21**, pc3 **10.0.2.22**.\n\n| # | Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|---|\n| 1 | Est (eth0) → DMZ | * | 10.0.1.10 | TCP | >1023 | 80 | * | Permit |\n| 2 | DMZ → Est (eth0) | 10.0.1.10 | * | TCP | 80 | >1023 | 1 | Permit |\n| 3 | Est (eth0) → DMZ | * | 10.0.1.10 | TCP | >1023 | 443 | * | Permit |\n| 4 | DMZ → Est (eth0) | 10.0.1.10 | * | TCP | 443 | >1023 | 1 | Permit |\n| 5 | LAN → DMZ | 10.0.2.20 | 10.0.1.10 | TCP | >1023 | 8080 | * | Permit |\n| 6 | DMZ → LAN | 10.0.1.10 | 10.0.2.20 | TCP | 8080 | >1023 | 1 | Permit |\n| 7 | Est (eth0) → DMZ | * | 10.0.1.12 | TCP | >1023 | 25 | * | Permit |\n| 8 | DMZ → Est (eth0) | 10.0.1.12 | * | TCP | 25 | >1023 | 1 | Permit |\n| 9 | DMZ → Est (eth0) | 10.0.1.12 | * | TCP | >1023 | 25 | * | Permit |\n| 10 | Est (eth0) → DMZ | * | 10.0.1.12 | TCP | 25 | >1023 | 1 | Permit |\n| 11 | LAN → DMZ | 10.0.2.0/24 | 10.0.1.12 | TCP | >1023 | 25 | * | Permit |\n| 12 | DMZ → LAN | 10.0.1.12 | 10.0.2.0/24 | TCP | 25 | >1023 | 1 | Permit |\n| 13 | LAN → DMZ | 10.0.2.0/24 | 10.0.1.12 | TCP | >1023 | 110 | * | Permit |\n| 14 | DMZ → LAN | 10.0.1.12 | 10.0.2.0/24 | TCP | 110 | >1023 | 1 | Permit |\n| 15 | * | * | * | * | * | * | * | Deny |\n\nLegenda: «>1023» = porte effimere del client; «\\*» = qualsiasi; Flag ACK «\\*» = qualsiasi (pacchetti di apertura e successivi), «1» = solo segmenti con ACK (risposte). Le regole si leggono in ordine e l’ultima vieta tutto il resto (default deny).\n\n**Porte**: HTTP **80**, HTTPS **443**, portale **8080**, SMTP **25**, POP3 **110** (995 se cifrato).\n\nNote: le regole 1-4 valgono solo per i pacchetti che entrano da eth0, quindi la LAN non usa HTTP/HTTPS del web server. Le regole 5-6 aprono la 8080 solo per PC1. Le regole 7-10 fanno funzionare l’SMTP nei due versi (ricevere da Internet e inviare verso Internet); le 11-12 permettono alla LAN di inviare, le 13-14 di scaricare la posta: da Internet la 110 resta chiusa.\n\n**Stato della connessione**: sì, è utile sulle **regole di risposta** (2, 4, 6, 8, 10, 12, 14). Con un firewall stateful si sostituiscono con un’unica regola `ESTABLISHED`, che ammette solo i pacchetti di connessioni realmente aperte; il solo flag ACK=1 è falsificabile e lascia passare segmenti forgiati (per esempio un ACK scan). Qui tutte le porte sono fisse, quindi lo stato non è indispensabile come per FTP, ma rende le regole più sicure e più corte."
   },
   {
-   "n": 13,
+   "n": 15,
    "argomento": "F",
    "priorita": 3,
    "fonti": "13/09/2024 — Appello-240913-Lab.pdf; 13/06/2025 — Appello-250613-Lab.pdf",
    "domanda": "Il server Web ospita http, https, RPC e FTP attivo\nIl server di posta ospita SMTP\nConfigurare il firewall su Router 1 in modo che\n- Solo la lan può accedere ai servizi RPC nella DMZ.\n- Solo https del Web Server è accessibile da fuori\n- FTP attivo del Web Server è accessibile solo da fuori\n- http del server Web è accessibile solo per pc2\n- Il server di posta deve funzionare correttamente secondo SMTP\nUtilizzare esclusivamente la seguente tabella per descrivere le regole del firewall",
-   "materiale": "![Topologia Router 1 / DMZ / LAN](mazzi/img/sicurezza-reti/l-topologia-router1.png)\n\n*Topologia Router 1 / DMZ / LAN*",
+   "materiale": "![Topologia Router 1 / DMZ / LAN](mazzi/img/sicurezza-reti/l-topologia-router1.png)\n\n*Topologia Router 1 / DMZ / LAN*\n\n**Tabella del compito** (da compilare a mano):\n\n| Direz. | IP Sorg | IP Dest | Protoc. | Porta Sorg | Porta Dest | Flag ACK | Azione |\n|---|---|---|---|---|---|---|---|\n|  |  |  |  |  |  |  |  |",
    "concetti": [
     "RPC (portmapper 111 TCP e UDP) verso 10.0.1.10 solo dalla LAN 10.0.2.0/24",
     "Da fuori (eth0) solo HTTPS 443 verso il web server",

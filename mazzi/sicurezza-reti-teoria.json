@@ -198,7 +198,7 @@
    "argomento": "B",
    "priorita": 3,
    "fonti": "11/07/2024 · dom. 1b — Appello-240711new.pdf; 12/09/2025 · dom. 1b — Appello-250912.pdf",
-   "domanda": "Si consideri il codice seguente uid.c compilato dallo user con id 1000:\n(codice e terminale qui sotto)\n\nCompletare sotto indicando ID corretto al posto di ???",
+   "domanda": "Si consideri il codice seguente uid.c compilato dallo user con id 1000:\n\nCompletare sotto indicando ID corretto al posto di ???",
    "materiale": "```c\n#include <stdio.h>\n#include <unistd.h>\n#include <stdlib.h>\n\nint main(void){\n\n  int val;\n  printf(\"The real user ID is %d\\n\", getuid());\n  printf(\"The effective user ID is %d\\n\", geteuid()); return 0;}\n```\n\n```\n1. gcc uid.c -o uid\n2. sudo chown root.root uid\n3. ls -la uid\n4. -rwxr-xr-x 1 root root 16712 Jul 10 11:59 uid\n5. ./uid\n6. The real user ID is ??\n7. The effective user ID is ??\n8. sudo chmod 4755 uid\n9. ls -la uid\n10. -rwsr-xr-x 1 root root 16712 Jul 10 11:59 uid\n11. ./uid\n12. The real user ID is ??\n13. The effective user ID is ??\n```",
    "concetti": [
     "Prima esecuzione (file di root ma senza setuid): RUID 1000 ed EUID 1000",
@@ -219,7 +219,7 @@
    "argomento": "B",
    "priorita": 2,
    "fonti": "13/09/2024 · dom. 1b — Appello-240913new.pdf",
-   "domanda": "Si consideri il seguente codice catall.c (qui sotto).\n\nSi spieghi in cosa consiste l'attacco effettuato con le seguenti istruzioni (qui sotto).",
+   "domanda": "Si consideri il seguente codice catall.c:\n\nSi spieghi in cosa consiste l'attacco effettuato con le seguenti istruzioni:",
    "materiale": "```c\n#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]){\n  char *pCatStr = \"/bin/cat\";\n  char *pCmd = malloc(strlen(pCatStr) + strlen(argv[1]) + 2);\n  sprintf(pCmd, \"%s %s\", pCatStr, argv[1]);\n  system(pCmd);\n  return 0;\n}\n```\n\n```\n$ gcc catall.c -o catall\n$ sudo chown root catall\n$ sudo chmod 4755 catall\n$ ./catall \"aa;/bin/sh\"\n# whoami\nroot\n```",
    "concetti": [
     "Ho spiegato che cosa fa il programma e con quali privilegi gira",
@@ -239,7 +239,7 @@
    "argomento": "B",
    "priorita": 2,
    "fonti": "21/02/2025 · dom. 1b-c — Appello-250221.pdf",
-   "domanda": "b. Si consideri il seguente programma myls.c (qui sotto).\nMostrare come si possa compilare il programma di cui sopra, cambiare il suo proprietario in root e trasformarlo in un programma Set-UID.\n\nc. Discutere come il precedente programma Set-UID possa eseguire codice dannoso, al posto di /bin/ls, utilizzando la variabile di ambiente PATH.",
+   "domanda": "b. Si consideri il seguente programma myls.c:\nMostrare come si possa compilare il programma di cui sopra, cambiare il suo proprietario in root e trasformarlo in un programma Set-UID.\n\nc. Discutere come il precedente programma Set-UID possa eseguire codice dannoso, al posto di /bin/ls, utilizzando la variabile di ambiente PATH.",
    "materiale": "![Programma myls.c](mazzi/img/sicurezza-reti/t-myls.png)\n\n*Programma myls.c*",
    "concetti": [
     "b. Compilazione: gcc myls.c -o myls",
@@ -260,7 +260,7 @@
    "argomento": "B",
    "priorita": 2,
    "fonti": "13/06/2025 · dom. 1b — Appello-250613new.pdf",
-   "domanda": "Si consideri il seguente programma (qui sotto).\n\nSupponendo che si compili il programma con gcc setuid_file.c -o euid_zero e successivamente si dia il comando chmod ug+s euid_zero, se l'utente kali con attributi uid=1000(kali) gid=1000(kali) groups=1000(kali), manda in esecuzione con ./euid_zero, cosa viene stampato?",
+   "domanda": "Si consideri il seguente programma:\n\nSupponendo che si compili il programma con gcc setuid_file.c -o euid_zero e successivamente si dia il comando chmod ug+s euid_zero, se l'utente kali con attributi uid=1000(kali) gid=1000(kali) groups=1000(kali), manda in esecuzione con ./euid_zero, cosa viene stampato?",
    "materiale": "```c\n// setuid_file.c\n#include<stdio.h>\nint main(void)\n{\n  int uid;\n  uid=getuid();\n  printf(\"RUID : getuid() : %d\\n\",uid);\n  uid=geteuid();\n  printf(\"EUID : geteuid() : %d\\n\",uid);\n\n  system(\"whoami\");\n  system(\"cat /etc/sudoers\");//only root has access to this file }\n```",
    "concetti": [
     "Chi compila (kali) è il proprietario del file: senza chown il setuid porta l’EUID a kali stesso",
