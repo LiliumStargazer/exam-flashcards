@@ -2,5 +2,13 @@
  {
   "file": "computer-forensics.json",
   "titolo": "Computer Forensics"
+ },
+ {
+  "file": "sicurezza-reti-teoria.json",
+  "titolo": "Sicurezza dei sistemi e delle reti — Teoria"
+ },
+ {
+  "file": "sicurezza-reti-laboratorio.json",
+  "titolo": "Sicurezza dei sistemi e delle reti — Laboratorio"
  }
 ]

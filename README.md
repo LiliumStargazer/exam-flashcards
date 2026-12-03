@@ -16,9 +16,16 @@ grading.js          rubriche essenziali, calcolo dei punteggi e ripasso
 judge.js            controlli deterministici e verifica delle evidenze API
 mazzi/indice.json   l’elenco dei mazzi disponibili
 mazzi/*.json        un file per materia (un “mazzo”)
+mazzi/img/          figure usate nei mazzi (topologie, catture, codice)
 ```
 
-Il mazzo incluso è **Computer Forensics** (75 schede: 73 domande del riassunto discorsivo più 2 varianti/esercizi, con risposte modello).
+I mazzi inclusi sono:
+
+- **Computer Forensics** (75 schede: 73 domande del riassunto discorsivo più 2 varianti/esercizi, con risposte modello);
+- **Sicurezza dei sistemi e delle reti — Teoria** (36 schede: tutte le domande di teoria degli appelli 2023-2025 per l’esame da 6 CFU, con varianti, date e PDF di origine; le domande che chiedono di costruire un attacco passo per passo hanno il testo ma non la risposta modello);
+- **Sicurezza dei sistemi e delle reti — Laboratorio** (13 schede: esercizi Wireshark con il metodo di risposta ed esercizi firewall con la tabella delle regole risolta, da fare a mano e poi confrontare).
+
+Le figure dei mazzi stanno in `mazzi/img/`.
 
 ## Pubblicarlo con GitHub Pages
 
@@ -117,6 +124,7 @@ In alternativa **trascina il file JSON** in qualsiasi punto della pagina, oppure
 | `domande[].priorita` | no | 3 = alta, 2 = media, 1 = bassa (predefinita 2) |
 | `domande[].fonti` | no | dove è uscita la domanda |
 | `domande[].varianti` | no | altre formulazioni della stessa domanda (`fonte`, `testo`), mostrate sotto la domanda |
+| `domande[].materiale` | no | Markdown mostrato sotto la domanda: codice, figure (`![didascalia](mazzi/img/…)`), tabelle; viene passato anche al modello che valuta |
 
 ### Generare un mazzo con un assistente AI
 

@@ -161,3 +161,11 @@ input[type=text],input[type=password],input[type=number]{font:inherit;font-size:
 
 .answer-counter{text-align:right;margin-top:5px;margin-bottom:10px;font-variant-numeric:tabular-nums}
 .answer-counter.err{color:var(--ko);font-weight:700}
+
+/* materiale allegato alla domanda: codice, figure, tabelle */
+.materiale{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.materiale img{cursor:zoom-in}
+.materiale > :first-child{margin-top:0}
+.materiale > :last-child{margin-bottom:0}
+.materiale img,.answer img{display:block;max-width:100%;height:auto;margin:8px auto;border-radius:6px;background:#fff}
+.answer table{display:block;overflow-x:auto}

@@ -1,0 +1,955 @@
+{
+ "id": "sicurezza-reti-teoria",
+ "titolo": "Sicurezza dei sistemi e delle reti — Teoria",
+ "descrizione": "Prof. S. Cimato — Università degli Studi di Milano, esame da 6 CFU. Tutte le domande di teoria degli appelli 2023-2025, con le varianti, le date e il PDF di origine.",
+ "legenda_priorita": {
+  "1": "★ mai chiesta",
+  "2": "★★ chiesta una volta",
+  "3": "★★★ chiesta più volte"
+ },
+ "argomenti": {
+  "A": "Politiche di sicurezza e controllo degli accessi",
+  "B": "Set-UID e programmi privilegiati",
+  "C": "Shellshock",
+  "D": "Attacchi a TCP",
+  "E": "Scansione di rete",
+  "F": "ARP spoofing",
+  "G": "SSL/TLS",
+  "H": "Autenticazione",
+  "I": "Malware",
+  "J": "Firewall, IDS e IPS"
+ },
+ "domande": [
+  {
+   "n": 1,
+   "argomento": "A",
+   "priorita": 3,
+   "fonti": "13/07/2023 · dom. 1a — Appello-230713.pdf",
+   "domanda": "Dare una definizione di politica di sicurezza",
+   "varianti": [
+    {
+     "fonte": "21/02/2025 · dom. 2a — Appello-250221.pdf",
+     "testo": "Descrivere in cosa consiste una politica di sicurezza"
+    }
+   ],
+   "concetti": [
+    "Insieme di regole e pratiche che stabiliscono come un sistema o un’organizzazione protegge le proprie risorse (RFC 4949)",
+    "Dice che cosa è permesso e che cosa è vietato: divide gli stati del sistema in autorizzati e non autorizzati",
+    "Si esprime in termini di obiettivi di riservatezza, integrità e disponibilità",
+    "La politica (che cosa) è distinta dai meccanismi che la attuano (come): controllo degli accessi, cifratura, firewall",
+    "Nasce da un compromesso tra valore delle risorse, minacce, costi e facilità d’uso"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3
+   ],
+   "tipo": "definizione",
+   "risposta": "Una **politica di sicurezza** è l’insieme di regole e pratiche che specificano come un sistema o un’organizzazione fornisce i servizi di sicurezza per proteggere le risorse sensibili e critiche (definizione della RFC 4949, ripresa da Stallings).\n\nIn termini più formali è una dichiarazione di **che cosa è permesso e che cosa è vietato**: divide gli stati in cui il sistema può trovarsi in *autorizzati* (sicuri) e *non autorizzati*. Un sistema è sicuro se parte da uno stato autorizzato e non può mai entrare in uno non autorizzato.\n\nGli obiettivi della politica si esprimono con la triade **CIA**: riservatezza (chi può leggere), integrità (chi può modificare e come), disponibilità (il servizio deve restare utilizzabile).\n\nVa distinta dai **meccanismi**: la politica dice *che cosa* va garantito, i meccanismi (controllo degli accessi, autenticazione, cifratura, firewall) dicono *come*. È il primo dei tre passi della strategia di sicurezza: specifica (politica), implementazione (meccanismi), correttezza (assurance).\n\nPer scriverla si valutano il valore delle risorse, le vulnerabilità e le minacce, e si cerca un compromesso tra sicurezza, costo e facilità d’uso. Le politiche di controllo degli accessi tipiche sono DAC, MAC, RBAC e ABAC."
+  },
+  {
+   "n": 2,
+   "argomento": "A",
+   "priorita": 3,
+   "fonti": "23/06/2023 · dom. 1b — Appello-230623.pdf",
+   "domanda": "Descrivere l'approccio RBAC",
+   "varianti": [
+    {
+     "fonte": "23/02/2024 (6 CFU) · dom. 4 — Appello-240223new.pdf",
+     "testo": "a. Definire l'utilizzo delle politiche di sicurezza basate su ruoli\nb. Fare cenni sull'utilizzo delle politiche basate su ruoli nei sistemi operativi moderni"
+    }
+   ],
+   "concetti": [
+    "L’accesso dipende dal ruolo che l’utente ricopre nell’organizzazione, non dalla sua identità",
+    "I permessi si assegnano ai ruoli e gli utenti ai ruoli (relazioni molti a molti)",
+    "Entità di RBAC0: utente, ruolo, permesso, sessione (sottoinsieme di ruoli attivi)",
+    "Vantaggi: gestione semplice, minimo privilegio, separazione dei compiti",
+    "Uso nei sistemi moderni: gruppi Windows/Active Directory, gruppi e sudo in Linux, ruoli SELinux, ruoli nei DBMS e negli IAM cloud"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2
+   ],
+   "risposta": "Nell’**RBAC** (Role-Based Access Control) l’accesso non si decide in base all’identità del singolo utente, ma in base al **ruolo** che ricopre nell’organizzazione (segreteria, docente, amministratore di sistema…). I permessi sono associati ai ruoli e gli utenti sono assegnati ai ruoli: entrambe le relazioni sono molti a molti.\n\nIl modello base, **RBAC0**, ha quattro entità:\n\n- **utente**: una persona con un identificativo;\n- **ruolo**: una funzione lavorativa con un nome;\n- **permesso**: l’approvazione di un modo di accesso a uno o più oggetti;\n- **sessione**: la corrispondenza tra un utente e il sottoinsieme dei suoi ruoli attivi in quel momento.\n\nLe estensioni aggiungono le **gerarchie di ruoli** (un ruolo eredita i permessi di un altro) e i **vincoli**, per esempio ruoli mutuamente esclusivi per la separazione dei compiti.\n\nIl vantaggio è gestionale: i ruoli cambiano poco, le persone spesso. Quando qualcuno cambia mansione basta cambiargli ruolo, senza rivedere i permessi uno per uno. Il modello aiuta anche ad applicare il **minimo privilegio** e la **separazione dei compiti**.\n\n**Nei sistemi operativi moderni** l’idea compare così: in Windows con i gruppi (Administrators, Backup Operators…) e i gruppi di Active Directory a cui si assegnano diritti; in Linux con i gruppi e con sudo, che concede comandi a un gruppo; in SELinux, che ha una componente di ruoli sopra il type enforcement. Fuori dal sistema operativo è la norma nei DBMS (GRANT a un ruolo) e negli IAM dei cloud."
+  },
+  {
+   "n": 3,
+   "argomento": "A",
+   "priorita": 3,
+   "fonti": "13/09/2024 · dom. 4 — Appello-240913new.pdf; 13/06/2025 · dom. 4 — Appello-250613new.pdf",
+   "domanda": "a. Definire l'utilizzo delle politiche di sicurezza basate su MAC e DAC\nb. Fare cenni sull'utilizzo di tali politiche nei sistemi operativi moderni",
+   "varianti": [
+    {
+     "fonte": "26/01/2024 (6 CFU) · dom. 3 — Appello-240126new.pdf",
+     "testo": "a. Definire l'utilizzo delle politiche di sicurezza e la differenza fra MAC eDAC\nb. Fare cenni dell'utilizzo delle politiche nei sistemi operativi Windows e Linux"
+    },
+    {
+     "fonte": "11/07/2024 · dom. 4a — Appello-240711new.pdf; 02/07/2025 · dom. 4a — Appello-250702.pdf",
+     "testo": "Definire la differenza fra l'utilizzo delle politiche di sicurezza basate su DAC e MAC"
+    },
+    {
+     "fonte": "21/02/2025 · dom. 2b — Appello-250221.pdf",
+     "testo": "Distinguere fra politiche MAC e DAC e discutere del loro utilizzo nei sistemi operativi moderni"
+    }
+   ],
+   "concetti": [
+    "DAC: accesso in base all’identità; il proprietario decide e può cedere i permessi",
+    "DAC si rappresenta con la matrice di accesso, memorizzata come ACL o capability",
+    "Debolezza del DAC: i permessi si propagano e un programma (anche un trojan) agisce con tutti i diritti dell’utente",
+    "MAC: accesso confrontando etichette delle risorse e autorizzazioni dei soggetti, imposte dal sistema; l’utente non può cederle",
+    "MAC multilivello (livelli verticali) e multilaterale (categorie orizzontali)",
+    "Nei SO: DAC con permessi UNIX rwx e DACL di Windows; MAC con SELinux, AppArmor, Mandatory Integrity Control di Windows",
+    "Nei sistemi moderni i due convivono: un accesso deve superare sia il controllo DAC sia quello MAC"
+   ],
+   "essenziali": [
+    0,
+    3,
+    5
+   ],
+   "risposta": "**DAC (Discretionary Access Control)**: l’accesso si concede in base all’**identità** di chi lo chiede e a regole stabilite dal **proprietario** della risorsa. È «discrezionale» perché chi possiede un diritto può, a sua discrezione, cederlo ad altri. Si descrive con la **matrice di accesso** (soggetti × oggetti × diritti), che essendo sparsa si memorizza per colonne (**ACL** di ogni oggetto) o per righe (**capability** di ogni soggetto). È flessibile ma fragile: i permessi si propagano senza controllo centrale, e qualunque programma eseguito dall’utente, anche un trojan, agisce con tutti i suoi diritti.\n\n**MAC (Mandatory Access Control)**: l’accesso si concede confrontando le **etichette di sicurezza** delle risorse (quanto sono sensibili) con le **autorizzazioni** dei soggetti. Le regole sono imposte dal sistema e dall’amministratore: l’utente non può modificarle né cedere i propri diritti. I sistemi MAC sono **multilivello** (scala verticale di livelli) o **multilaterali** (aggiungono categorie orizzontali allo stesso livello). È molto più sicuro e resistente alla manomissione, ma rigido e costoso da amministrare.\n\nIn sintesi: nel DAC decide il proprietario, nel MAC decide il sistema.\n\n**Nei sistemi operativi moderni:**\n\n- **DAC**: in UNIX/Linux ogni file ha proprietario, gruppo e i permessi rwx per proprietario, gruppo e altri (una ACL semplificata), più le ACL POSIX estese. In Windows ogni oggetto ha un security descriptor con la **DACL**, fatta di ACE che concedono o negano diritti a un SID, confrontata con il token del processo.\n- **MAC**: in Linux con **SELinux** (nato da un progetto NSA, nel kernel tramite i Linux Security Modules, con etichette o contesti su processi e file) e **AppArmor** (profili per programma, in Ubuntu e SUSE). In Windows, da Vista, con il **Mandatory Integrity Control**: livelli di integrità bassa, media, alta e di sistema, per cui un processo a integrità bassa (per esempio il browser in sandbox) non può scrivere oggetti a integrità media.\n\nNei sistemi reali le due politiche convivono: il DAC è il controllo di base e il MAC uno strato aggiuntivo, e un accesso viene concesso solo se li supera entrambi."
+  },
+  {
+   "n": 4,
+   "argomento": "B",
+   "priorita": 3,
+   "fonti": "17/02/2023 · dom. 2a — Appello-230217.pdf; 23/06/2023 · dom. 2a — Appello-230623.pdf; 11/07/2024 · dom. 1a — Appello-240711new.pdf; 02/07/2025 · dom. 1a — Appello-250702.pdf; 12/09/2025 · dom. 1a — Appello-250912.pdf",
+   "domanda": "Ogni processo Unix è associato con un real user ID (RUID) e un effective user ID (EUID). Spiegare la differenza fra RUID e EUID e l'utilizzo del bit setuid",
+   "varianti": [
+    {
+     "fonte": "13/06/2025 · dom. 1a — Appello-250613new.pdf",
+     "testo": "Ogni processo Unix è associato con un real user ID (RUID) e un effective user ID (EUID). Spiegare la differenza fra RUID e EUID e l'utilizzo del bit setuid e le implicazioni per la sicurezza"
+    }
+   ],
+   "concetti": [
+    "RUID = utente che ha avviato il processo",
+    "EUID = identità usata dal kernel per controllare i permessi",
+    "Normalmente RUID = EUID; root può cambiarli, un utente normale solo verso RUID o Saved UID",
+    "Bit setuid (s al posto della x del proprietario, chmod 4xxx): eseguendo il file l’EUID diventa quello del proprietario del file",
+    "Esempio: /usr/bin/passwd è setuid root per poter scrivere /etc/shadow",
+    "Implicazioni: il programma gira con privilegi alti ma riceve input da un utente non fidato; un bug diventa escalation di privilegi"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3
+   ],
+   "risposta": "Ogni processo UNIX porta con sé tre identificativi utente:\n\n- il **Real UID (RUID)**: l’utente che ha avviato il processo;\n- l’**Effective UID (EUID)**: l’identità che il kernel usa per decidere i **permessi** di accesso;\n- il **Saved UID**: conserva l’EUID precedente, così un processo può abbassare i privilegi e poi riprenderli.\n\nDi norma RUID ed EUID coincidono. Root può impostarli liberamente; un utente normale può portare l’EUID solo al valore del RUID o del Saved UID.\n\nIl **bit setuid** (una `s` al posto della `x` del proprietario, impostato con `chmod 4755` o `chmod u+s`) cambia questo comportamento: quando il file viene eseguito, il RUID resta quello dell’utente, ma **l’EUID diventa quello del proprietario del file**. Se il proprietario è root, il programma gira con i privilegi di root, solo per il tempo dell’esecuzione e solo per ciò che il programma fa. Il setgid fa lo stesso con il gruppo.\n\nL’esempio classico è **passwd**: `/etc/shadow` è scrivibile solo da root, ma un utente deve poter cambiare la propria password. `/usr/bin/passwd` è di root con il bit setuid (`-rwsr-xr-x`), quindi gira con EUID 0 e può aggiornare il file. Poiché il RUID resta quello dell’utente, il programma sa chi lo ha lanciato e gli permette di cambiare solo la sua password.\n\n**Implicazioni per la sicurezza**: un programma setuid root esegue con privilegi massimi ma riceve input (argomenti, variabili di ambiente, file) da un utente non fidato. Qualunque difetto diventa un’**escalation di privilegi**. Per questo i programmi setuid devono essere pochi, piccoli, scritti con cura, e devono rinunciare ai privilegi appena non servono più (principio del minimo privilegio)."
+  },
+  {
+   "n": 5,
+   "argomento": "B",
+   "priorita": 3,
+   "fonti": "26/01/2024 (6 CFU) · dom. 1a — Appello-240126new.pdf; 23/02/2024 (6 CFU) · dom. 1a — Appello-240223new.pdf; 21/02/2025 · dom. 1a — Appello-250221.pdf",
+   "domanda": "Descrivere il funzionamento di SETUID e le eventuali problematiche di sicurezza.",
+   "varianti": [
+    {
+     "fonte": "13/09/2024 · dom. 1a — Appello-240913new.pdf",
+     "testo": "Si definisca bervemente il funzionamento di SETUID e le possibili implicazioni per la sicurezza"
+    },
+    {
+     "fonte": "13/07/2023 · dom. 2 — Appello-230713.pdf",
+     "testo": "a. Spiegare la logica ed importanza del setuid.\nb. Perché i programmi setuid sono pericolosi\nc. Come esempio si consideri il comando /usr/bin/passwd: Spiegare se tale comando ha il setuid settato e perché."
+    },
+    {
+     "fonte": "02/07/2025 · dom. 1b — Appello-250702.pdf",
+     "testo": "Si consideri un comando che abbia il setuid, in quali condizioni può diventare pericoloso ?"
+    }
+   ],
+   "concetti": [
+    "Scopo: concedere un privilegio limitato per un compito preciso (es. passwd e /etc/shadow)",
+    "Funzionamento: in esecuzione l’EUID diventa quello del proprietario del file, il RUID resta quello dell’utente",
+    "Pericolo: il programma gira con privilegi alti ma accetta input da un utente potenzialmente ostile",
+    "Vie di input: argomenti, variabili di ambiente (PATH, LD_PRELOAD), file e link, chiamate system() che passano per la shell",
+    "È pericoloso se il proprietario è root e il programma è generico (shell, editor), chiama la shell con comandi o stringhe controllabili dall’utente, o ha bug",
+    "passwd è setuid root perché deve scrivere /etc/shadow; è accettabile perché fa un solo compito ben delimitato",
+    "Difese: evitare setuid, minimo privilegio, abbandonare i privilegi, execve con percorso assoluto invece di system(), ripulire l’ambiente"
+   ],
+   "essenziali": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "risposta": "**Funzionamento.** Alcune operazioni legittime richiedono più privilegi di quelli dell’utente: l’esempio è il cambio password, che deve scrivere `/etc/shadow`, accessibile solo a root. Il bit **setuid** risolve il problema: se un eseguibile lo ha, il processo che lo esegue mantiene il RUID dell’utente ma prende come **EUID** quello del **proprietario del file**. `/usr/bin/passwd` è di root e setuid (`-rwsr-xr-x`), quindi gira con EUID 0 e può aggiornare `/etc/shadow`, ma sa dal RUID chi lo ha lanciato. Il setuid non dà all’utente il potere di root: gli consegna uno strumento con un compito predefinito.\n\n**Problematiche di sicurezza.** Un programma setuid root esegue con privilegi massimi ma riceve input da un utente che può essere un attaccante. L’input può arrivare da più vie:\n\n- **input espliciti** (argomenti, dati letti): sono l’origine dei buffer overflow e delle iniezioni di comandi;\n- **variabili di ambiente**, le più insidiose perché il programma le usa senza accorgersene: `PATH` decide quale eseguibile parte quando si chiama un comando senza percorso assoluto, `LD_PRELOAD`/`LD_LIBRARY_PATH` decidono quali librerie si caricano (il linker le ignora quando EUID ≠ RUID);\n- **input di sistema**: file, link simbolici, race condition tra controllo e uso (TOCTOU);\n- **capability leaking**: risorse aperte con i privilegi (per esempio un file descriptor) che restano accessibili dopo aver abbassato i privilegi.\n\nUn comando setuid diventa pericoloso quando il proprietario è root e il programma è generico (rendere setuid una shell o un editor equivale a dare la shell di root), quando invoca la shell con `system()` o `popen()` usando comandi senza percorso assoluto o stringhe costruite con l’input dell’utente, quando non controlla gli input o quando non rinuncia ai privilegi.\n\n**Difese**: evitare il setuid quando possibile; applicare il **minimo privilegio** e abbandonare i privilegi appena non servono; usare `execve()` con percorso assoluto invece di `system()`, così la shell e `PATH` non entrano in gioco; ripulire l’ambiente; **non mescolare dati e codice**. Android ha eliminato del tutto il setuid, sostituendolo con servizi privilegiati a cui si chiede di eseguire l’operazione."
+  },
+  {
+   "n": 6,
+   "argomento": "B",
+   "priorita": 2,
+   "fonti": "26/01/2024 (6 CFU) · dom. 1b — Appello-240126new.pdf",
+   "domanda": "Si consideri il file vedi che contiene il codice eseguibile di un programma che lista il contenuto di file testuali (il comando è quindi $vedi <file>).\n\nIl file vedi è dell'utente Bob, con UID=1700 e GID=5000, ed ha le protezioni 550. Per vedere le caratteristiche del file vedi, l'utente Bob effettua il comando: $ls -l > dati. Facendo $ls -l dati, Bob vede che il file dati è ovviamente di Bob ed ha le protezioni 604.\n\nArgomentare le seguenti risposte:\ni. Può Bob vedere il contenuto del file dati con il comando $vedi dati ?\nii. Cosa succede se Charlie del gruppo 5000 scrive il comando $vedi dati?\niii. Cosa succede se Charlie del gruppo 5000 scrive il comando $vedi dati dopo che Bob setta il bit SetUID del file vedi?",
+   "concetti": [
+    "Lettura dei permessi: vedi 550 = r-xr-x--- ; dati 604 = rw----r--",
+    "i. Sì: Bob esegue vedi come proprietario (r-x), il processo ha EUID 1700 e Bob, proprietario di dati, ha rw",
+    "ii. Charlie esegue vedi grazie ai permessi del gruppo, ma il processo ha il suo EUID: per dati ricade nella classe gruppo (---) e la lettura è negata",
+    "UNIX applica solo la prima classe che corrisponde (proprietario, poi gruppo, poi altri): la r degli altri non vale per Charlie",
+    "iii. Con il setuid (4550, r-sr-x---) l’EUID diventa 1700 (Bob): il processo legge dati come proprietario e Charlie vede il contenuto"
+   ],
+   "essenziali": [
+    1,
+    2,
+    4
+   ],
+   "risposta": "**Permessi.** `vedi` ha 550, cioè `r-xr-x---`: proprietario (Bob) e gruppo 5000 possono leggere ed eseguire, gli altri niente. `dati` ha 604, cioè `rw----r--`: il proprietario Bob legge e scrive, il gruppo non ha nessun permesso, gli altri possono leggere. Il gruppo di `dati` è quello di Bob, 5000, perché il file l’ha creato lui.\n\n**i. Bob esegue `vedi dati`.** Bob può eseguire `vedi` (permesso x del proprietario). Il processo ha RUID = EUID = 1700. Per aprire `dati` il kernel vede che l’EUID è quello del proprietario e applica `rw-`: la lettura è consentita. **Sì**, Bob vede il contenuto.\n\n**ii. Charlie (gruppo 5000) esegue `vedi dati`.** Charlie può eseguire `vedi` grazie ai permessi del gruppo (`r-x`). Il processo però gira con l’EUID di **Charlie**. Per `dati` Charlie non è il proprietario ma appartiene al gruppo 5000, quindi il kernel applica i permessi del **gruppo**, che sono `---`. La lettura è **negata** (Permission denied). Attenzione al tranello: gli «altri» hanno `r`, ma UNIX controlla le classi in ordine (proprietario, gruppo, altri) e applica **solo la prima che corrisponde**. Charlie ricade nel gruppo e quindi non ha accesso, anche se un utente estraneo potrebbe leggere il file.\n\n**iii. Dopo che Bob imposta il setuid su `vedi`.** Bob, proprietario, può farlo (`chmod u+s vedi`, permessi 4550, `r-sr-x---`). Charlie può ancora eseguire `vedi` tramite il gruppo, ma ora il processo ha RUID = Charlie ed **EUID = 1700 (Bob)**. L’accesso a `dati` viene controllato sull’EUID, cioè come se fosse Bob, il proprietario: `rw-`, la lettura riesce. Charlie **vede il contenuto** di `dati`, cosa che prima gli era negata. È proprio l’effetto del setuid: il programma agisce con i diritti del proprietario del file."
+  },
+  {
+   "n": 7,
+   "argomento": "B",
+   "priorita": 3,
+   "fonti": "11/07/2024 · dom. 1b — Appello-240711new.pdf; 12/09/2025 · dom. 1b — Appello-250912.pdf",
+   "domanda": "Si consideri il codice seguente uid.c compilato dallo user con id 1000:\n(codice e terminale qui sotto)\n\nCompletare sotto indicando ID corretto al posto di ???",
+   "materiale": "```c\n#include <stdio.h>\n#include <unistd.h>\n#include <stdlib.h>\n\nint main(void){\n\n  int val;\n  printf(\"The real user ID is %d\\n\", getuid());\n  printf(\"The effective user ID is %d\\n\", geteuid()); return 0;}\n```\n\n```\n1. gcc uid.c -o uid\n2. sudo chown root.root uid\n3. ls -la uid\n4. -rwxr-xr-x 1 root root 16712 Jul 10 11:59 uid\n5. ./uid\n6. The real user ID is ??\n7. The effective user ID is ??\n8. sudo chmod 4755 uid\n9. ls -la uid\n10. -rwsr-xr-x 1 root root 16712 Jul 10 11:59 uid\n11. ./uid\n12. The real user ID is ??\n13. The effective user ID is ??\n```",
+   "concetti": [
+    "Prima esecuzione (file di root ma senza setuid): RUID 1000 ed EUID 1000",
+    "Cambiare il proprietario non cambia l’EUID se il bit setuid non è impostato",
+    "Dopo chmod 4755 (-rwsr-xr-x): RUID 1000 ed EUID 0",
+    "Il RUID resta sempre quello di chi esegue; l’EUID diventa quello del proprietario del file (root = 0)",
+    "L’ordine conta: chown azzera i bit setuid, quindi si fa prima chown e poi chmod 4755"
+   ],
+   "essenziali": [
+    0,
+    2,
+    3
+   ],
+   "risposta": "Righe 6-7 (dopo `chown root.root`, permessi `-rwxr-xr-x`):\n\n```\nThe real user ID is 1000\nThe effective user ID is 1000\n```\n\nIl file adesso è di root, ma **senza il bit setuid** il proprietario non conta: il processo gira con l’identità di chi lo lancia, quindi RUID = EUID = 1000.\n\nRighe 12-13 (dopo `chmod 4755`, permessi `-rwsr-xr-x`):\n\n```\nThe real user ID is 1000\nThe effective user ID is 0\n```\n\nIl 4 di `4755` attiva il setuid (la `s` al posto della `x` del proprietario). Ora l’EUID diventa quello del **proprietario del file**, root, cioè 0, mentre il RUID resta 1000, l’utente che ha lanciato il programma.\n\nNota: `chown` azzera i bit setuid/setgid per sicurezza, per questo la sequenza corretta è prima `chown` e poi `chmod 4755`."
+  },
+  {
+   "n": 8,
+   "argomento": "B",
+   "priorita": 2,
+   "fonti": "13/09/2024 · dom. 1b — Appello-240913new.pdf",
+   "domanda": "Si consideri il seguente codice catall.c (qui sotto).\n\nSi spieghi in cosa consiste l'attacco effettuato con le seguenti istruzioni (qui sotto).",
+   "materiale": "```c\n#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]){\n  char *pCatStr = \"/bin/cat\";\n  char *pCmd = malloc(strlen(pCatStr) + strlen(argv[1]) + 2);\n  sprintf(pCmd, \"%s %s\", pCatStr, argv[1]);\n  system(pCmd);\n  return 0;\n}\n```\n\n```\n$ gcc catall.c -o catall\n$ sudo chown root catall\n$ sudo chmod 4755 catall\n$ ./catall \"aa;/bin/sh\"\n# whoami\nroot\n```",
+   "concetti": [
+    "Ho spiegato che cosa fa il programma e con quali privilegi gira",
+    "Ho spiegato perché le istruzioni portano al risultato mostrato (# whoami → root)",
+    "Ho indicato quale principio viene violato (mescolare dati e codice)",
+    "Ho indicato come si corregge il programma"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3
+   ],
+   "risposta": "**Risposta modello non inclusa.** Questa domanda chiede di costruire o sfruttare un attacco passo per passo: scrivi la risposta dai tuoi appunti (riassunto di laboratorio, Laboratorio 1: «Perché il Set-UID è pericoloso» e «Il principio da portarsi a casa») e confrontala con quelli. I concetti qui sotto servono solo a controllare che la risposta sia completa nella struttura."
+  },
+  {
+   "n": 9,
+   "argomento": "B",
+   "priorita": 2,
+   "fonti": "21/02/2025 · dom. 1b-c — Appello-250221.pdf",
+   "domanda": "b. Si consideri il seguente programma myls.c (qui sotto).\nMostrare come si possa compilare il programma di cui sopra, cambiare il suo proprietario in root e trasformarlo in un programma Set-UID.\n\nc. Discutere come il precedente programma Set-UID possa eseguire codice dannoso, al posto di /bin/ls, utilizzando la variabile di ambiente PATH.",
+   "materiale": "![Programma myls.c](mazzi/img/sicurezza-reti/t-myls.png)\n\n*Programma myls.c*",
+   "concetti": [
+    "b. Compilazione: gcc myls.c -o myls",
+    "b. Proprietario root: sudo chown root myls (prima del chmod, perché chown azzera il setuid)",
+    "b. Set-UID: sudo chmod 4755 myls; ls -l mostra -rwsr-xr-x root",
+    "c. Ho spiegato il ruolo di system() e della variabile PATH (risposta dai tuoi appunti)",
+    "c. Ho indicato la correzione (percorso assoluto, execve() invece di system())"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2
+   ],
+   "risposta": "**Parte b.**\n\n```\n$ gcc myls.c -o myls        # compila\n$ sudo chown root myls      # proprietario root\n$ sudo chmod 4755 myls      # attiva il bit Set-UID\n$ ls -l myls\n-rwsr-xr-x 1 root ... myls\n```\n\nL’ordine conta: `chown` azzera i bit setuid, quindi va fatto prima di `chmod 4755`. Da questo momento `myls` gira con EUID 0 per chiunque lo esegua.\n\n**Parte c.** **Risposta modello non inclusa.** Questa domanda chiede di costruire o sfruttare un attacco passo per passo: scrivi la risposta dai tuoi appunti (riassunto di laboratorio, Laboratorio 1: «Perché il Set-UID è pericoloso») e confrontala con quelli. I concetti qui sotto servono solo a controllare che la risposta sia completa nella struttura."
+  },
+  {
+   "n": 10,
+   "argomento": "B",
+   "priorita": 2,
+   "fonti": "13/06/2025 · dom. 1b — Appello-250613new.pdf",
+   "domanda": "Si consideri il seguente programma (qui sotto).\n\nSupponendo che si compili il programma con gcc setuid_file.c -o euid_zero e successivamente si dia il comando chmod ug+s euid_zero, se l'utente kali con attributi uid=1000(kali) gid=1000(kali) groups=1000(kali), manda in esecuzione con ./euid_zero, cosa viene stampato?",
+   "materiale": "```c\n// setuid_file.c\n#include<stdio.h>\nint main(void)\n{\n  int uid;\n  uid=getuid();\n  printf(\"RUID : getuid() : %d\\n\",uid);\n  uid=geteuid();\n  printf(\"EUID : geteuid() : %d\\n\",uid);\n\n  system(\"whoami\");\n  system(\"cat /etc/sudoers\");//only root has access to this file }\n```",
+   "concetti": [
+    "Chi compila (kali) è il proprietario del file: senza chown il setuid porta l’EUID a kali stesso",
+    "Lettura stretta del testo: RUID 1000, EUID 1000, whoami stampa kali, cat /etc/sudoers dà Permission denied",
+    "Se il proprietario fosse root (sudo chown root prima del chmod): RUID 1000, EUID 0",
+    "In quel caso i comandi lanciati con system() ereditano l’EUID 0: whoami stampa root e /etc/sudoers viene stampato",
+    "Il RUID resta sempre quello di chi lancia il programma"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "risposta": "Il punto è capire **di chi è il file**. Il programma lo compila kali, quindi `euid_zero` appartiene a kali (uid 1000). `chmod ug+s` attiva setuid e setgid, ma il setuid fa assumere l’identità del *proprietario*, che è kali stesso. Il nome «euid_zero» è un tranello.\n\n**Lettura stretta del testo** (nessun `chown root`):\n\n```\nRUID : getuid() : 1000\nEUID : geteuid() : 1000\nkali\ncat: /etc/sudoers: Permission denied\n```\n\nRUID ed EUID valgono entrambi 1000. `whoami` stampa `kali` e `cat /etc/sudoers` fallisce, perché il file è leggibile solo da root.\n\n**Se il file fosse di root** (cioè se prima del `chmod ug+s` ci fosse `sudo chown root euid_zero`, come probabilmente intende il docente visto il nome):\n\n```\nRUID : getuid() : 1000\nEUID : geteuid() : 0\nroot\n<contenuto di /etc/sudoers>\n```\n\nIl RUID resta quello di kali, l’EUID diventa 0. I comandi lanciati con `system()` ereditano l’EUID 0, quindi `whoami` stampa `root` e `cat` riesce a leggere `/etc/sudoers`.\n\nConviene scrivere all’esame entrambe le letture, dicendo da cosa dipende la differenza. Nota avanzata: sulle distribuzioni dove `/bin/sh` è dash, la shell abbandona i privilegi quando EUID ≠ RUID, e i comandi di `system()` girerebbero come kali (nei SEED Lab per questo si collega `/bin/sh` a zsh)."
+  },
+  {
+   "n": 11,
+   "argomento": "C",
+   "priorita": 3,
+   "fonti": "17/02/2023 · dom. 2b — Appello-230217.pdf; 23/06/2023 · dom. 2b — Appello-230623.pdf",
+   "domanda": "Si spieghi in cosa consiste un attacco basato sulla vulnerabilità shellshock",
+   "varianti": [
+    {
+     "fonte": "23/02/2024 (6 CFU) · dom. 2a — Appello-240223new.pdf",
+     "testo": "Descrivere l'attacco Shellshock: in particolare fare un esempio di funzione shell e della vulnerabilità presente nelle vecchie versioni bash"
+    },
+    {
+     "fonte": "12/09/2025 · dom. 2a — Appello-250912.pdf",
+     "testo": "In cosa consiste l'attacco Shellshock?"
+    }
+   ],
+   "concetti": [
+    "Ho detto che cos’è la vulnerabilità, in quale programma e quando è stata scoperta",
+    "Ho spiegato le condizioni perché l’attacco sia possibile",
+    "Ho descritto lo scenario tipico in cui viene sfruttata e le conseguenze",
+    "Ho indicato le contromisure: aggiornare bash, evitare script CGI in bash, non far arrivare input non fidato nelle variabili di ambiente"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3
+   ],
+   "risposta": "**Risposta modello non inclusa.** Questa domanda chiede di costruire o sfruttare un attacco passo per passo: scrivi la risposta dai tuoi appunti (riassunto di laboratorio, Laboratorio 2 «Attacco Shellshock», e laboratorio Set-UID per il collegamento con system()) e confrontala con quelli. I concetti qui sotto servono solo a controllare che la risposta sia completa nella struttura."
+  },
+  {
+   "n": 12,
+   "argomento": "D",
+   "priorita": 3,
+   "fonti": "26/01/2024 (12 CFU) · dom. 2a — Appello-240126.pdf; 26/01/2024 (6 CFU) · dom. 2a — Appello-240126new.pdf",
+   "domanda": "Elencare e descrivere alcuni attacchi a TCP",
+   "varianti": [
+    {
+     "fonte": "26/01/2023 · dom. 2a — Appello-230126.pdf",
+     "testo": "Elencare e descrivere in dettaglio un attacco a TCP"
+    }
+   ],
+   "concetti": [
+    "SYN flood: DoS che riempie la coda delle connessioni semiaperte; contromisura SYN cookie",
+    "TCP reset: un RST falsificato con indirizzi, porte e numero di sequenza validi chiude una connessione altrui",
+    "Session hijacking: un segmento falsificato, coerente con la connessione, inietta dati in una sessione già aperta; effetto collaterale ACK storm",
+    "Tutti si basano su IP spoofing e sulla conoscenza (sniffing) o predizione dei numeri di sequenza",
+    "Contromisure: ISN casuali (RFC 6528), SYN cookie, cifratura e autenticazione della sessione (SSH, TLS, IPsec), filtri anti-spoofing"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "risposta": "TCP non autentica i segmenti: un host accetta un segmento se indirizzi, porte e numero di sequenza sono coerenti con una connessione. Gli attacchi principali sfruttano questo fatto, insieme all’**IP spoofing** (falsificare l’indirizzo sorgente).\n\n1. **SYN flood** (DoS). Per ogni SYN il server alloca una struttura di stato e la tiene nello stato SYN-RECEIVED in attesa dell’ACK finale. L’attaccante invia molti SYN con sorgenti falsificate: gli ACK non arrivano mai, la coda delle connessioni semiaperte si riempie e i client legittimi vengono rifiutati. Contromisura principale: i **SYN cookie**, che evitano di allocare stato prima dell’ACK.\n2. **TCP reset**. Un segmento con il flag **RST** chiude subito una connessione. Se un attaccante che osserva la connessione invia un RST con indirizzi e porte corretti e un numero di sequenza accettabile per il ricevente, la connessione tra le due vittime viene interrotta (DoS mirato).\n3. **TCP session hijacking**. Invece di chiudere la connessione, l’attaccante invia al server un segmento con la sorgente del client e un numero di sequenza coerente. Il server lo accetta come se venisse dal client e i dati iniettati vengono elaborati con i privilegi dell’utente legittimo (tipico su Telnet, rlogin). Effetto collaterale: l’**ACK storm**, perché client e server si ritrovano desincronizzati e si rimandano ACK all’infinito.\n4. **IP spoofing e predizione dell’ISN**. Se l’attaccante non vede il traffico (blind spoofing) deve indovinare il numero di sequenza iniziale. Con ISN prevedibili è possibile; oggi la RFC 6528 impone ISN non prevedibili.\n\n**Contromisure generali**: ISN casuali, SYN cookie, filtri anti-spoofing ai bordi della rete, e soprattutto protocolli che autenticano e cifrano la sessione (SSH al posto di Telnet, TLS, IPsec): un segmento iniettato senza le chiavi viene scartato."
+  },
+  {
+   "n": 13,
+   "argomento": "D",
+   "priorita": 3,
+   "fonti": "26/01/2024 (12 CFU) · dom. 2b — Appello-240126.pdf; 26/01/2024 (6 CFU) · dom. 2b — Appello-240126new.pdf",
+   "domanda": "Descrivere in dettaglio in cosa consiste il TCP reset attack, facendo un esempio nel caso l'attaccante abbia intercettato l'ultimo pacchetto tra client e server qui raffigurato:",
+   "varianti": [
+    {
+     "fonte": "26/01/2023 · dom. 2b — Appello-230126.pdf",
+     "testo": "Descrivere in dettaglio in cosa consiste TCP reset attack, facendo un esempio nel caso l'attaccante abbia intercettato l'ultimo pacchetto tra client e server qui raffigurato:"
+    },
+    {
+     "fonte": "21/02/2025 · dom. 3b — Appello-250221.pdf",
+     "testo": "Portare un attacco di RESET alla connessione riportata di seguito, dettagliando il pacchetto TCP da mandare."
+    }
+   ],
+   "materiale": "**26/01/2023 e 26/01/2024** (stessa figura):\n\n![Ultimo pacchetto intercettato](mazzi/img/sicurezza-reti/t-tcp-reset-2024.png)\n\n*Ultimo pacchetto intercettato*\n\n**21/02/2025:**\n\n![Connessione da attaccare](mazzi/img/sicurezza-reti/t-tcp-2025-02-21.png)\n\n*Connessione da attaccare*",
+   "concetti": [
+    "Ho spiegato lo scopo dell’attacco e l’effetto del flag RST",
+    "Ho spiegato quali condizioni deve rispettare il pacchetto perché venga accettato",
+    "Ho ricavato dalla figura i valori richiesti dal testo",
+    "Ho indicato le contromisure"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2
+   ],
+   "risposta": "**Risposta modello non inclusa.** Questa domanda chiede di costruire o sfruttare un attacco passo per passo: scrivi la risposta dai tuoi appunti (riassunto di teoria cap. 7 e riassunto di laboratorio, Laboratorio 5 «TCP reset») e confrontala con quelli. I concetti qui sotto servono solo a controllare che la risposta sia completa nella struttura."
+  },
+  {
+   "n": 14,
+   "argomento": "D",
+   "priorita": 3,
+   "fonti": "23/02/2024 (12 CFU) · dom. 2 — Appello-240223.pdf; 23/02/2024 (6 CFU) · dom. 3 — Appello-240223new.pdf",
+   "domanda": "a. Descrivere in dettaglio in cosa consiste il TCP hijacking attack, facendo un esempio nel caso l'attaccante abbia intercettato l'ultimo pacchetto tra client e server qui raffigurato.\ni. Definire in dettaglio il pacchetto da spedire per portare a termine l'attacco\nii. Nel caso si voglia far eseguire un comando al server come si può procedere?",
+   "varianti": [
+    {
+     "fonte": "13/06/2025 · dom. 3 — Appello-250613new.pdf",
+     "testo": "a. Descrivere in dettaglio in cosa consiste il TCP hijacking attack, facendo un esempio nel caso l'attaccante abbia intercettato la conversazione tra client e server qui raffigurata.\ni. Definire in dettaglio il pacchetto da spedire per portare a termine l'attacco\nii. Nel caso si voglia far eseguire un comando al server come si può procedere?"
+    }
+   ],
+   "materiale": "**23/02/2024:**\n\n![Ultimo pacchetto intercettato](mazzi/img/sicurezza-reti/t-tcp-2025-02-21.png)\n\n*Ultimo pacchetto intercettato*\n\n**13/06/2025:**\n\n![Conversazione intercettata](mazzi/img/sicurezza-reti/t-hijacking-2025-06-13.png)\n\n*Conversazione intercettata*",
+   "concetti": [
+    "Ho spiegato lo scopo dell’attacco e la differenza rispetto al TCP reset",
+    "Ho spiegato quali condizioni deve rispettare il pacchetto perché il server lo accetti",
+    "Ho ricavato dalla figura i valori richiesti dal testo",
+    "Ho citato l’ACK storm come effetto collaterale",
+    "Ho indicato le contromisure (cifratura della sessione con SSH/TLS, ISN casuali)"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2
+   ],
+   "risposta": "**Risposta modello non inclusa.** Questa domanda chiede di costruire o sfruttare un attacco passo per passo: scrivi la risposta dai tuoi appunti (riassunto di teoria cap. 7 «TCP session hijacking» e riassunto di laboratorio, Laboratorio 5) e confrontala con quelli. I concetti qui sotto servono solo a controllare che la risposta sia completa nella struttura."
+  },
+  {
+   "n": 15,
+   "argomento": "D",
+   "priorita": 3,
+   "fonti": "21/02/2025 · dom. 3a — Appello-250221.pdf",
+   "domanda": "Descrivere in dettaglio in cosa consiste l'attacco SYN flood e le relative contromiure",
+   "varianti": [
+    {
+     "fonte": "13/07/2023 · dom. 3 — Appello-230713.pdf",
+     "testo": "a. Si descriva in dettaglio il funzionamento di un attacco SYN Flood.\nb. Si descrivano alcune contromisure\nc. Si descriva l'utilizzo dei Syn Cookie"
+    },
+    {
+     "fonte": "26/01/2024 (12 CFU) · dom. 3 — Appello-240126.pdf",
+     "testo": "a. Descrivere un SYNFLOOD Attack\nb. Quali sono le usuali contromisure adottate?"
+    }
+   ],
+   "concetti": [
+    "È un DoS che sfrutta l’asimmetria dell’handshake: a ogni SYN il server alloca stato (TCB) e attende in SYN-RECEIVED",
+    "L’attaccante invia molti SYN con IP sorgente falsificati: gli ACK finali non arrivano mai",
+    "La coda (backlog) delle connessioni semiaperte si riempie e le connessioni legittime vengono rifiutate; all’attaccante costa poco",
+    "SYN cookie: il server non alloca stato e codifica le informazioni nel numero di sequenza del SYN/ACK",
+    "Il cookie è un hash di indirizzi e porte, un contatore di tempo e un segreto del server; all’ACK si ricalcola e si verifica",
+    "Altre contromisure: coda più grande o timeout più corti, SYN cache, scarto casuale, filtri anti-spoofing, servizi anti-DDoS"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "risposta": "**Funzionamento.** Il SYN flood è un attacco **DoS** che sfrutta un’asimmetria dell’handshake a tre vie. Quando il server riceve un SYN alloca una struttura di stato (il Transmission Control Block), risponde con SYN/ACK e resta nello stato **SYN-RECEIVED** finché non arriva l’ACK finale o scade un timeout, che può durare alcuni minuti.\n\nL’attaccante invia un gran numero di SYN con **indirizzi IP sorgente falsificati**, spesso casuali. Il server risponde con SYN/ACK verso indirizzi che non risponderanno mai, e le connessioni semiaperte si accumulano nella **backlog queue**, che ha dimensione limitata. Quando è piena, il server rifiuta anche le connessioni dei client legittimi. All’attaccante costa pochissimo: bastano pochi pacchetti al secondo per tenerla piena, e lo spoofing nasconde la sua identità. Lo si osserva con `netstat -tna`, che mostra molte connessioni in SYN_RECV.\n\n**Contromisure.**\n\n- **SYN cookie** (la più importante): il server **non alloca stato** per le connessioni semiaperte. Codifica le informazioni necessarie nel **numero di sequenza** del proprio SYN/ACK: il cookie è un hash di IP e porte di sorgente e destinazione, di un contatore di tempo e di un **segreto** noto solo al server, quindi non è falsificabile. Se il client risponde con l’ACK, il server ricalcola il cookie, lo confronta con il numero ricevuto (ACK − 1) e solo allora crea la connessione. In Linux si attivano con `net.ipv4.tcp_syncookies=1`.\n- Aumentare la coda o ridurre il timeout: aiuta, ma sposta solo il limite.\n- **SYN cache**: tiene per le semiaperte una struttura ridotta invece del TCB completo.\n- **Scarto casuale** di una voce quando la coda è piena.\n- **Filtri anti-spoofing** (ingress/egress filtering) e servizi di mitigazione DDoS (proxy che completano l’handshake al posto del server, come Prolexic/Akamai)."
+  },
+  {
+   "n": 16,
+   "argomento": "E",
+   "priorita": 3,
+   "fonti": "12/01/2024 · dom. 2a — Appello-240112-Online.pdf",
+   "domanda": "Descrivere la differenza fra tecniche scan stealth e non stealth.",
+   "varianti": [
+    {
+     "fonte": "17/02/2023 · dom. 3a — Appello-230217.pdf",
+     "testo": "Descrivere almeno due tecniche di scansione con TCP"
+    },
+    {
+     "fonte": "23/06/2023 · dom. 3a — Appello-230623.pdf",
+     "testo": "Descrivere sinteticamente i metodi di scansione stealth"
+    }
+   ],
+   "concetti": [
+    "Stati di una porta: open, closed, filtered",
+    "Regole RFC 793: un RST non riceve risposta; porta chiusa → RST a tutto ciò che non è RST; porta in ascolto → SYN/ACK a un SYN, RST a un solo ACK",
+    "Non stealth: TCP connect scan, completa l’handshake ed è registrato nei log",
+    "SYN scan (half-open): SYN/ACK = aperta, poi RST senza completare; RST = chiusa; spesso non registrato",
+    "Stealth: FIN, NULL, Xmas: nessuna risposta = aperta (o filtrata), RST = chiusa; non aprono sessioni e passano filtri non stateful",
+    "ACK scan: non dice se la porta è aperta, ma se è filtrata (RST = non filtrata, silenzio = filtrata)",
+    "Lo scan furtivo più estremo è l’idle scan, in cui la vittima non vede mai l’IP dell’attaccante"
+   ],
+   "essenziali": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "risposta": "Lo scanning serve a scoprire quali host e servizi sono attivi; per ogni porta si cerca di capire se è **open** (un servizio risponde), **closed** (l’host c’è ma nessun servizio ascolta) o **filtered** (un firewall impedisce di capirlo).\n\nLe tecniche si basano sul comportamento standard di TCP (RFC 793): un segmento **RST** viene sempre scartato senza risposta; su una porta **chiusa**, qualunque segmento senza RST riceve un RST; su una porta **in ascolto**, un SYN riceve un SYN/ACK, mentre un segmento con il solo ACK riceve un RST.\n\n**Scan non stealth.** Il **TCP connect scan** usa la normale `connect()` e completa l’handshake: SYN/ACK significa aperta, RST chiusa. È semplice e non richiede privilegi, ma la connessione completa finisce nei **log** del servizio ed è facilmente rilevabile.\n\n**Scan stealth** (furtivi): cercano di non aprire mai una connessione completa, così da non lasciare tracce nei log applicativi e da passare alcuni filtri.\n\n- **SYN scan (half-open)**: invia il SYN; se arriva SYN/ACK la porta è aperta e lo scanner chiude subito con un RST senza completare l’handshake; se arriva RST è chiusa. È il default di nmap con privilegi di root.\n- **FIN, NULL, Xmas scan**: inviano segmenti anomali (solo FIN, nessun flag, FIN+URG+PSH). Per la RFC una porta aperta li **ignora**, una chiusa risponde **RST**. Il silenzio significa aperta o filtrata. Non funzionano con gli stack che non rispettano la RFC (Windows risponde RST sempre).\n- **ACK scan**: non distingue aperta da chiusa, ma serve a **mappare il firewall**: un RST significa porta non filtrata, il silenzio significa filtrata (utile per capire se c’è un filtro stateful).\n- **Fragmentation scan**: spezza i pacchetti per eludere i filtri, a scapito di velocità e affidabilità.\n- Il caso estremo è l’**idle scan**, in cui la vittima non riceve mai pacchetti con l’IP dell’attaccante.\n\nIn sintesi: lo scan non stealth completa la connessione ed è registrato; quello stealth la evita, sfruttando le risposte (o i silenzi) previste da TCP, ed è più difficile da rilevare, anche se un IDS moderno riconosce comunque questi pattern."
+  },
+  {
+   "n": 17,
+   "argomento": "E",
+   "priorita": 2,
+   "fonti": "12/01/2024 · dom. 2b — Appello-240112-Online.pdf",
+   "domanda": "Descrivere in dettaglio IDLE scan illustrando le risposte in caso di porta chiusa, aperta o filtrata effettuato sulla porta 23 della vittima sapendo che l'ultima risposta ottenuta dallo zombie ha id=42380",
+   "concetti": [
+    "Si usa uno zombie inattivo con IPID globale che cresce di 1 a ogni pacchetto inviato",
+    "L’attaccante invia alla porta 23 della vittima un SYN con l’IP sorgente dello zombie, poi interroga lo zombie (SYN/ACK) e legge l’IPID del RST",
+    "Porta aperta: la vittima manda SYN/ACK allo zombie, lo zombie risponde RST (42381); la nuova probe restituisce 42382 (+2)",
+    "Porta chiusa: la vittima manda RST allo zombie, che lo ignora; la probe restituisce 42381 (+1)",
+    "Porta filtrata: la vittima non risponde; la probe restituisce 42381 (+1): chiusa e filtrata non si distinguono",
+    "Vantaggio: la vittima non vede mai l’IP dell’attaccante"
+   ],
+   "essenziali": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "risposta": "L’**idle scan** permette di scansionare una vittima senza inviarle mai pacchetti con il proprio IP. Si usa una terza macchina, lo **zombie**, che deve essere inattiva e avere un campo **IPID** dell’header IP globale e incrementale (cresce di 1 a ogni pacchetto che invia).\n\n**Procedimento.** L’ultima probe allo zombie (un SYN/ACK non richiesto, a cui lo zombie risponde con RST) ha restituito **IPID = 42380**. L’attaccante invia alla **porta 23** della vittima un SYN con IP sorgente falsificato pari a quello dello zombie, poi interroga di nuovo lo zombie e confronta l’IPID.\n\n- **Porta aperta**: la vittima risponde allo zombie con **SYN/ACK**. Lo zombie, che non ha mai mandato quel SYN, risponde con un **RST** usando IPID 42381. Alla probe successiva lo zombie risponde con **IPID 42382**: incremento di **2**.\n- **Porta chiusa**: la vittima risponde allo zombie con un **RST**. Lo zombie scarta i RST senza rispondere, quindi non consuma IPID. Alla probe risponde con **IPID 42381**: incremento di **1**.\n- **Porta filtrata**: il firewall scarta il SYN e la vittima non risponde. Anche qui lo zombie non invia nulla e la probe restituisce **42381** (+1). Per questo l’idle scan **non distingue chiusa da filtrata**.\n\nSe l’incremento è maggiore di 2 lo zombie non era inattivo e la misura va ripetuta. Il vantaggio è la furtività: nei log della vittima compare solo l’IP dello zombie. Si contrasta usando IPID casuali o per connessione (come fanno i sistemi moderni) e con filtri anti-spoofing."
+  },
+  {
+   "n": 18,
+   "argomento": "E",
+   "priorita": 3,
+   "fonti": "13/09/2024 · dom. 3a — Appello-240913new.pdf; 12/09/2025 · dom. 3a — Appello-250912.pdf",
+   "domanda": "Riconoscere e commentare il tipo di scan evidenziato in figura e aggiungere il caso mancante (porta chiusa/aperta)",
+   "materiale": "![Primo stadio](mazzi/img/sicurezza-reti/t-idle-scan-1.png)\n\n*Primo stadio*\n\n![Secondo stadio](mazzi/img/sicurezza-reti/t-idle-scan-2.png)\n\n*Secondo stadio*",
+   "concetti": [
+    "È un idle scan: si usa uno zombie e il suo IPID",
+    "Primo stadio: la probe (SYN/ACK) allo zombie restituisce un RST con IPID 31337; poi SYN alla vittima con IP sorgente dello zombie",
+    "La figura mostra il caso di porta aperta: la vittima manda SYN/ACK allo zombie, che risponde con RST consumando un IPID",
+    "Alla seconda probe l’IPID è cresciuto di 2 rispetto alla prima: porta aperta",
+    "Caso mancante, porta chiusa: la vittima manda RST allo zombie, che lo ignora; la seconda probe mostra un incremento di 1 (31338)",
+    "Porta filtrata: nessuna risposta dalla vittima, incremento di 1 come la chiusa"
+   ],
+   "essenziali": [
+    0,
+    2,
+    4
+   ],
+   "risposta": "La figura mostra un **idle scan**: l’attaccante non contatta direttamente la vittima ma usa uno **zombie** inattivo e il suo campo **IPID**, che cresce di 1 a ogni pacchetto inviato.\n\n**Primo stadio.** L’attaccante invia allo zombie una *IPID probe* (un SYN/ACK non richiesto); lo zombie risponde con RST e rivela il suo IPID, **31337**. Poi l’attaccante invia alla vittima (Target) un **SYN con l’IP sorgente falsificato dello zombie**. In figura la vittima risponde allo zombie con un **SYN/ACK**: la porta è **aperta**.\n\n**Secondo stadio (caso porta aperta, quello in figura).** Lo zombie riceve un SYN/ACK che non aspettava e risponde alla vittima con un **RST** (il «bogus RST» della figura), consumando un IPID: 31338. Quando l’attaccante ripete la probe, la risposta dello zombie ha IPID **31339**, cioè **+2** rispetto a 31337 (+1 per il RST alla vittima, +1 per la risposta alla probe). La figura semplifica scrivendo 31338 sia sul RST sia sulla risposta: l’importante è che l’incremento sia doppio rispetto al caso «nessun traffico».\n\n**Caso mancante: porta chiusa.** Al SYN falsificato la vittima risponde allo zombie con un **RST**. Lo zombie scarta i RST senza rispondere, quindi **non consuma IPID**. Alla seconda probe risponde con IPID **31338**, cioè **+1** (solo la risposta alla probe): la porta non è aperta. Lo stesso accade con una porta **filtrata**, perché la vittima non risponde affatto: idle scan non distingue chiusa da filtrata.\n\nCommento: è uno scan molto furtivo (la vittima vede solo l’IP dello zombie) e permette anche di mappare relazioni di fiducia, ma richiede uno zombie davvero inattivo con IPID prevedibile."
+  },
+  {
+   "n": 19,
+   "argomento": "E",
+   "priorita": 3,
+   "fonti": "23/03/2024 · dom. 2 — Appello-240323-Online.pdf",
+   "domanda": "a. Descrivere FTP bounce scan\nb. Commentare praticamente il risultato della seguente scansione, riportandone i risultati:",
+   "varianti": [
+    {
+     "fonte": "17/02/2023 · dom. 3b — Appello-230217.pdf",
+     "testo": "Descrivere con un esempio FTP bounce scan"
+    }
+   ],
+   "materiale": "![Sessione FTP del 23/03/2024](mazzi/img/sicurezza-reti/t-ftp-bounce.png)\n\n*Sessione FTP del 23/03/2024*",
+   "concetti": [
+    "Sfrutta l’FTP attivo: il comando PORT indica al server IP e porta a cui aprire la connessione dati",
+    "L’attaccante indica come destinazione una porta della vittima: se il server riesce a connettersi la porta è aperta, altrimenti chiusa",
+    "Vantaggi: la vittima vede il server FTP e non l’attaccante, si possono raggiungere host dietro firewall; svantaggi: lento, solo TCP, tracce sul server",
+    "Formato PORT h1,h2,h3,h4,p1,p2: porta = p1·256 + p2",
+    "Lettura: login con USER A / PASS A (230); PORT verso 172.32.80.80 porta 8080, LIST → 150 e 226: porta 8080 aperta",
+    "PORT verso porta 7777, LIST → 425 No connection established: porta 7777 chiusa o filtrata",
+    "Contromisura: il server rifiuta PORT verso IP diversi dal client o porte privilegiate"
+   ],
+   "essenziali": [
+    0,
+    1,
+    4,
+    5
+   ],
+   "risposta": "**a. FTP bounce scan.** Sfrutta l’**FTP in modalità attiva**: con il comando `PORT h1,h2,h3,h4,p1,p2` il client dice al server a quale IP e porta aprire la connessione dati (porta = p1·256 + p2). Il protocollo non obbliga il server a verificare che l’IP sia quello del client. L’attaccante si collega a un server FTP e indica con `PORT` l’IP e la porta della **vittima**, poi chiede un trasferimento (per esempio `LIST`): se il server riesce ad aprire la connessione la porta è **aperta**, se fallisce è **chiusa o filtrata**.\n\nVantaggi: è furtivo, perché la vittima vede connessioni dal server FTP e non dall’attaccante, e permette di raggiungere host che si fidano del server o stanno dietro un firewall che lo lascia passare. Svantaggi: è lento, funziona solo su TCP e lascia tracce nei log del server FTP. La contromisura è che il server rifiuti un `PORT` verso un IP diverso da quello del client o verso porte inferiori a 1024; oggi quasi tutti i server lo fanno.\n\n**b. Lettura della sessione.**\n\n- `USER A` → `331`, `PASS A` → `230 User logged in`: l’attaccante si autentica sul server FTP (credenziali banali, tipo accesso anonimo).\n- `PORT 172,32,80,80,0,8080` → `200`: la vittima è **172.32.80.80**, porta **8080**. La notazione corretta sarebbe `31,144` (31·256 + 144 = 8080), ma l’intento è chiaro.\n- `LIST` → `150 File status okay; about to open data connection` e poi `226 Closing data connection`: il server ha aperto la connessione verso 172.32.80.80:8080, quindi la **porta 8080 è aperta**.\n- `PORT 172,32,80,80,0,7777` → `200`, poi `LIST` → `425 No connection established`: il server non è riuscito a connettersi, quindi la **porta 7777 è chiusa** (o filtrata).\n\nRisultato: su 172.32.80.80 la porta 8080 risulta aperta e la 7777 chiusa/filtrata."
+  },
+  {
+   "n": 20,
+   "argomento": "F",
+   "priorita": 3,
+   "fonti": "12/01/2024 · dom. 1a — Appello-240112-Online.pdf",
+   "domanda": "Descrivere in dettaglio in che cosa consiste ARP spoofing e quali sono le possibili conseguenze di questo attacco ed eventuali contromisure.",
+   "varianti": [
+    {
+     "fonte": "23/03/2024 · dom. 1 — Appello-240323-Online.pdf",
+     "testo": "a. Descrivere in cosa consiste ARP spoofing\nb. In dettaglio fare un esempio di un attacco basato su tale tecnica."
+    },
+    {
+     "fonte": "11/07/2024 · dom. 3b — Appello-240711new.pdf",
+     "testo": "Descrivere in dettaglio in cosa consiste il ARP spoofing attack,"
+    },
+    {
+     "fonte": "02/07/2025 · dom. 3 — Appello-250702.pdf",
+     "testo": "Descrivere in dettaglio in cosa consiste il ARP spoofing attack ed elencare i passi necessari per un attacco tra le seguenti macchine in rete:\nVictim: Windows 10 machine (192.168.1.130)\nAttacker: Kali Linux machine (192.168.1.111)\nRouter: Default gateway (192.168.1.1)"
+    },
+    {
+     "fonte": "12/09/2025 · dom. 4a — Appello-250912.pdf",
+     "testo": "Discutere le problematiche di sicurezza relative al protocollo ARP e discutere ARP poisoning attack"
+    }
+   ],
+   "concetti": [
+    "ARP traduce un IP in MAC: request in broadcast, reply in unicast, risultato salvato nella cache",
+    "Debolezza: le reply non sono autenticate e la cache si aggiorna anche con reply non richieste (gratuitous ARP)",
+    "L’attaccante associa il proprio MAC all’IP di un altro host (di solito il gateway) e, nei due versi, diventa man in the middle",
+    "Esempio di rete: si avvelenano le cache della vittima (gateway → MAC attaccante) e del router (vittima → MAC attaccante), si inoltra il traffico e si ripete periodicamente",
+    "Conseguenze: intercettazione, modifica del traffico, SSLStrip/furto di credenziali, session hijacking, DoS",
+    "Contromisure: voci ARP statiche, Dynamic ARP Inspection con DHCP snooping, port security, monitoraggio (arpwatch, IDS), segmentazione, cifratura end-to-end (TLS/SSH, HSTS)"
+   ],
+   "essenziali": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "risposta": "**Come funziona ARP.** In una LAN i frame si consegnano per indirizzo MAC, quindi un host deve tradurre l’IP di destinazione in un MAC. Invia una **ARP request in broadcast** («chi ha 192.168.1.1? lo dica a 192.168.1.130») e riceve una **ARP reply in unicast** con il MAC, che salva nella **cache ARP**.\n\n**La debolezza.** ARP è senza stato e senza autenticazione: un host accetta una reply senza verificare chi l’ha mandata e aggiorna la cache anche quando **non ha fatto alcuna richiesta** (le reply «gratuite» esistono per usi legittimi, come annunciare un cambio di scheda di rete).\n\n**L’attacco (ARP spoofing / ARP poisoning).** L’attaccante, che deve stare sulla stessa LAN, invia reply false che associano il **proprio MAC** all’IP di un altro host, tipicamente il **gateway**. La vittima da quel momento manda all’attaccante i frame destinati al gateway. Per intercettare entrambi i versi si avvelenano due cache: alla vittima si dice che l’IP del router corrisponde al MAC dell’attaccante, al router che l’IP della vittima corrisponde allo stesso MAC. Attivando l’inoltro dei pacchetti, l’attaccante rimanda il traffico alla destinazione vera e diventa un **man in the middle** trasparente. Le false associazioni vanno ripetute periodicamente, perché le voci in cache scadono e le reply vere potrebbero sovrascriverle.\n\nNell’esempio del 02/07/2025 (vittima Windows 192.168.1.130, attaccante Kali 192.168.1.111, gateway 192.168.1.1): l’attaccante fa credere alla vittima che 192.168.1.1 abbia il suo MAC e al router che 192.168.1.130 abbia il suo MAC, inoltra il traffico tra i due e così osserva e può alterare tutto ciò che la vittima scambia con Internet.\n\n**Conseguenze**: intercettazione del traffico in chiaro (password di Telnet, FTP, HTTP, POP); modifica dei dati in transito; base per attacchi come **SSLStrip** (declassare HTTPS a HTTP) e il session hijacking; **DoS**, se l’attaccante scarta i pacchetti invece di inoltrarli. Un attacco affine è il **MAC flooding**, che satura la tabella dello switch e lo fa comportare come un hub.\n\n**Contromisure**:\n\n- voci ARP **statiche** per gli host critici (efficaci ma ingestibili su reti grandi);\n- **Dynamic ARP Inspection** sugli switch gestiti, che confronta le reply con la tabella del **DHCP snooping** e scarta quelle false;\n- **port security** e 802.1X per limitare chi si collega;\n- monitoraggio (arpwatch, IDS come Snort) che segnala cambi sospetti di associazione IP-MAC;\n- segmentazione in VLAN, per ridurre il dominio di broadcast;\n- cifratura end-to-end (TLS, SSH, VPN, **HSTS**): non impedisce lo spoofing, ma rende inutile il traffico intercettato."
+  },
+  {
+   "n": 21,
+   "argomento": "G",
+   "priorita": 3,
+   "fonti": "11/07/2024 · dom. 2a — Appello-240711new.pdf; 13/09/2024 · dom. 2a — Appello-240913new.pdf; 13/06/2025 · dom. 2a — Appello-250613new.pdf; 02/07/2025 · dom. 2c — Appello-250702.pdf",
+   "domanda": "Descrivere le problematiche di sicurezza del protocollo SSL",
+   "concetti": [
+    "SSL/TLS crea un canale end-to-end con riservatezza, integrità e autenticazione del server; SSL 2.0/3.0 deboli, poi TLS 1.0-1.3",
+    "Downgrade (version rollback): l’attaccante fa cadere l’handshake finché il client ripiega su una versione debole",
+    "Attacchi alle implementazioni e agli algoritmi: BEAST (CBC con IV prevedibile in TLS 1.0), Heartbleed (bug OpenSSL che rivela la memoria), CRIME/compressione, bug RNG di Debian",
+    "DoS per asimmetria di costo dell’handshake (THC-SSL-DOS, rinegoziazione)",
+    "SSLStrip: un man in the middle riscrive https in http; difesa HSTS; anche il contenuto misto",
+    "Fiducia nelle CA: un certificato falso firmato da una CA fidata è accettato da tutti (MD5, Comodo, TurkTrust); revoca (CRL) spesso non controllata",
+    "TLS 1.3 corregge molto: handshake protetto, niente compressione né RSA statico, solo AEAD"
+   ],
+   "essenziali": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "risposta": "**Che cosa garantisce.** SSL/TLS crea un canale sicuro **end-to-end** tra due applicazioni, con riservatezza (cifratura simmetrica nel Record protocol), integrità (MAC) e autenticazione del server tramite certificati X.509, negoziando algoritmi e chiavi nell’Handshake protocol. SSL 2.0 e 3.0 avevano debolezze; la serie TLS (1.0, 1.1, 1.2, 1.3 del 2018) le ha via via corrette. Le problematiche si dividono in alcuni gruppi.\n\n**1. Negoziazione e downgrade.** Nell’attacco di **version rollback** un man in the middle non può modificare l’handshake (dalla 3.0 un hash finale verifica i messaggi), ma può **farlo fallire**: scarta il ClientHello o chiude la connessione, e il client, per compatibilità, riprova con una versione più vecchia e debole. TLS 1.3 ha riprogettato l’handshake proprio contro questo.\n\n**2. Algoritmi e implementazioni.**\n\n- **BEAST** (2011): in TLS 1.0 il vettore di inizializzazione del CBC era l’ultimo blocco cifrato precedente, quindi prevedibile; con testo scelto si recuperavano piccoli segreti come i cookie di sessione.\n- **CRIME**: sfruttava la compressione; per questo TLS 1.3 l’ha eliminata.\n- **Heartbleed** (2014): bug di OpenSSL nel messaggio heartbeat; dichiarando una lunghezza falsa il server restituiva fino a 64 KB della propria memoria, chiavi private e password comprese.\n- **Bug OpenSSL di Debian** (2006-2008): il generatore casuale dipendeva solo dal PID, quindi tutte le chiavi generate erano prevedibili.\n\n**3. Denial of service.** L’handshake costa molto più al server che al client (decifrare con la chiave privata, verificare, calcolare): con rinegoziazioni continue (**THC-SSL-DOS**) poche risorse dell’attaccante bloccano il server.\n\n**4. Uso nel web (HTTPS).** Con **SSLStrip** l’attaccante, già man in the middle (per esempio con ARP spoofing), riscrive link e redirect da https a http, così l’utente non arriva mai alla versione cifrata; la difesa è **HSTS**, con cui il sito ordina al browser di usare solo HTTPS. Anche il **contenuto misto** (pagina HTTPS che carica script in HTTP) permette di iniettare codice.\n\n**5. Il modello di fiducia delle CA.** Il browser accetta ogni certificato firmato da una qualunque delle CA radice in elenco: basta compromettere o ingannare **una sola CA** per impersonare qualsiasi sito. Casi reali: certificati falsi ottenuti con le **collisioni MD5** (2008), le API di **Comodo** usate per emettere certificati per Gmail e Yahoo (2011), il falso `*.google.com` di **TurkTrust** (2013). La **revoca** (CRL, OCSP) dovrebbe rimediare, ma molti client non la controllano.\n\n**TLS 1.3** risolve buona parte dei problemi del protocollo: handshake protetto contro il downgrade, niente compressione né RSA statico, solo cifrature **AEAD**, handshake più corto e SNI cifrabile. Restano i problemi di implementazione e di fiducia nelle CA."
+  },
+  {
+   "n": 22,
+   "argomento": "H",
+   "priorita": 2,
+   "fonti": "23/03/2024 · dom. 3 — Appello-240323-Online.pdf",
+   "domanda": "Descrivere le problematiche dell'autenticazione sicura e le tecniche crittografiche utilizzate\na. Discutere lo schema di Lamport",
+   "concetti": [
+    "Autenticazione = verificare l’identità dichiarata; fattori: qualcosa che si sa, che si ha, che si è (multi-fattore)",
+    "Password: attacchi a dizionario, rainbow table, riuso, phishing; memorizzazione con hash e salt (/etc/shadow, funzioni lente come bcrypt)",
+    "Su un canale insicuro la password in chiaro può essere intercettata e riusata (replay): servono OTP o challenge-response",
+    "Challenge-response: si dimostra di conoscere il segreto rispondendo a un nonce o timestamp sempre diverso (es. MAC_K(r_B))",
+    "Lamport: setup w0 = H^t(w) consegnato al server; all’i-esimo accesso si invia wi = H^(t−i)(w)",
+    "Il server verifica H(wi) = w(i−1) e poi memorizza wi",
+    "Sicurezza: la catena si usa a ritroso; chi intercetta wi non calcola w(i+1) perché dovrebbe invertire H; dopo t accessi serve un nuovo setup"
+   ],
+   "essenziali": [
+    0,
+    2,
+    4,
+    5,
+    6
+   ],
+   "risposta": "**Il problema.** Autenticare significa verificare che chi si presenta sia davvero chi dichiara di essere. Le prove possono essere di tre tipi: **qualcosa che si sa** (password, PIN), **qualcosa che si ha** (token, smart card), **qualcosa che si è o si fa** (biometria). Combinarne più tipi è l’autenticazione **multi-fattore**.\n\nLe password restano il metodo più usato e hanno molti punti deboli: password deboli e indovinabili (attacchi a dizionario, forza bruta), riuso su più servizi, phishing e ingegneria sociale, e il problema di **dove conservarle**. Il server non deve salvarle in chiaro ma come hash, con un **salt** casuale per utente: si salva [r, H(password, r)], così le tabelle precalcolate (rainbow table) diventano inutili e due utenti con la stessa password hanno hash diversi. Si usano funzioni volutamente lente (bcrypt) e file leggibili solo da root (`/etc/shadow`).\n\nIl problema più serio per l’autenticazione **in rete** è il canale insicuro: una password inviata in chiaro (o un suo hash fisso) può essere intercettata e **riutilizzata** (attacco di replay). Le tecniche crittografiche servono a far sì che ciò che passa sulla rete non sia riutilizzabile:\n\n- **One-Time Password**: ogni password vale una sola volta (sincronizzate nel tempo, liste condivise o catene di hash come Lamport);\n- **challenge-response**: il verificatore manda una sfida sempre diversa (un nonce r_B o un timestamp) e l’utente dimostra di conoscere il segreto K rispondendo, per esempio, con MAC_K(r_B, B), senza mai inviare K; esiste anche la versione mutua, in cui si autenticano entrambe le parti;\n- protocolli a chiave pubblica e canali cifrati (TLS) su cui far passare le credenziali.\n\n**a. Schema di Lamport.** È una OTP basata su una **catena di hash**. Servono un segreto w, una funzione hash H a senso unico e un numero t di autenticazioni.\n\n- **Setup**: A calcola w₀ = Hᵗ(w) (applica l’hash t volte) e lo consegna a B, che lo memorizza.\n- **i-esima autenticazione**: A invia wᵢ = H^(t−i)(w). B verifica che **H(wᵢ) = wᵢ₋₁**, cioè che applicando l’hash una volta al valore ricevuto si ottenga quello accettato la volta prima. Se la verifica riesce, B sostituisce wᵢ₋₁ con wᵢ.\n\nLa catena si consuma **a ritroso**: si rivelano prima i valori con più hash applicati. Chi intercetta wᵢ può calcolare solo i valori già usati (applicando H in avanti); per ottenere il prossimo, wᵢ₊₁, dovrebbe **invertire H**, cosa impossibile. Il server non conserva segreti utili all’attaccante, e un avversario passivo che origlia non può impersonare l’utente. Limiti: dopo t autenticazioni bisogna rifare il setup, e un attaccante attivo che si mette in mezzo può usare subito un valore intercettato prima che arrivi al server."
+  },
+  {
+   "n": 23,
+   "argomento": "I",
+   "priorita": 2,
+   "fonti": "21/02/2025 · dom. 4a — Appello-250221.pdf",
+   "domanda": "a. Descrivere le differenze fra virus e worm, elencando alcuni esempi tipici",
+   "concetti": [
+    "La differenza è nel modo di replicarsi, non nel danno",
+    "Virus: infetta un programma o file ospite e ha bisogno di un’azione dell’utente per diffondersi",
+    "Parti del virus: meccanismo di infezione, trigger, payload; fasi: dormiente, propagazione, attivazione, esecuzione",
+    "Worm: programma autonomo che si propaga da solo in rete sfruttando vulnerabilità o credenziali (fasi: sondaggio, sfruttamento, replica, payload)",
+    "Esempi di virus: Brain (boot sector), Melissa (macro), virus 1260 (polimorfico)",
+    "Esempi di worm: Morris (1988), Code Red, Nimda, SQL Slammer, Conficker, Stuxnet"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3,
+    4,
+    5
+   ],
+   "risposta": "Virus e worm sono entrambi malware che si replicano; la differenza sta in **come si riproducono**.\n\nUn **virus** è codice che si replica **infettando** altri programmi o file, cioè inserendo una copia di sé in un ospite. Per diffondersi ha bisogno di un’**azione dell’utente**: eseguire il programma infetto, aprire un documento, scambiare una chiavetta. Ha tre parti (meccanismo di infezione, trigger, payload) e attraversa quattro fasi: **dormiente**, **propagazione**, **attivazione** (scatta il trigger) ed **esecuzione** del payload. Quando il programma infetto parte, il controllo passa prima al virus, che infetta altri file, esegue il payload se il trigger è soddisfatto e poi restituisce il controllo al programma originale.\n\nUn **worm** è invece un programma **autonomo**: non ha bisogno di un ospite né dell’utente, e **propaga una copia completa di sé** su altre macchine attraverso la rete, sfruttando vulnerabilità dei servizi o credenziali deboli. Le sue fasi sono sondaggio (cerca bersagli), sfruttamento, replica e payload. Per questo un worm può diffondersi in modo esponenziale in poche ore.\n\n**Esempi di virus**: **Brain** (boot sector, dirottava l’interrupt del disco); **Melissa** (1999, macro virus di Word che si autoinviava ai primi 50 contatti di Outlook); il virus **1260** (primo polimorfico).\n\n**Esempi di worm**: il **Morris worm** (1988, circa il 10% di Internet: debug di sendmail, buffer overflow in fingerd, fiducia di rsh/rlogin, password indovinate); **Code Red** e **Nimda** (2001); **SQL Slammer** (2003); **Conficker** (2008-09); **Stuxnet** (si propagava anche via USB e sabotava i PLC Siemens delle centrifughe iraniane)."
+  },
+  {
+   "n": 24,
+   "argomento": "I",
+   "priorita": 2,
+   "fonti": "21/02/2025 · dom. 4b — Appello-250221.pdf",
+   "domanda": "b. Discutere le tecniche di polimorfismo e metamorfismo dei virus",
+   "concetti": [
+    "Scopo: sfuggire agli antivirus a firma, che cercano un pattern di byte costante",
+    "Virus cifrato: corpo cifrato con chiave diversa a ogni copia, ma la routine di decifratura resta fissa",
+    "Polimorfico: ogni copia ha un pattern di bit diverso (anche il decifratore cambia, mutation engine) ma il codice decifrato è lo stesso",
+    "Metamorfico: si riscrive completamente a ogni replica (istruzioni riordinate, equivalenti, codice inutile); non serve cifratura",
+    "In entrambi il comportamento non cambia; contromisure: scanner euristici, emulazione/sandbox, analisi del comportamento"
+   ],
+   "essenziali": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "risposta": "Gli antivirus di prima generazione riconoscono un virus cercando la sua **firma**, cioè una sequenza di byte costante. Polimorfismo e metamorfismo servono a non avere una firma fissa.\n\nIl primo passo è il **virus cifrato**: il corpo del virus è cifrato con una chiave diversa a ogni replica, quindi cambia aspetto. Resta però in chiaro la piccola **routine di decifratura**, che è sempre uguale e diventa essa stessa la firma.\n\nUn virus **polimorfico** risolve il problema: produce copie con **pattern di bit diversi ma funzionalmente equivalenti**, cambiando a ogni infezione anche la routine di decifratura grazie a un *mutation engine* (istruzioni equivalenti, registri diversi, istruzioni inutili inserite). Una volta decifrato, però, il corpo del virus è sempre **lo stesso codice**: cambia la forma, non la sostanza.\n\nUn virus **metamorfico** va oltre: **si riscrive completamente** a ogni replica. Riordina le istruzioni, le sostituisce con altre equivalenti, inserisce codice inutile («random line», come nell’esempio del virus 1260 delle slide), e non ha bisogno di cifratura. Non esiste nemmeno un corpo costante da trovare dopo la decifratura.\n\nIn entrambi i casi il **comportamento** del virus non cambia. Per questo li si contrasta non con le firme ma con scanner **euristici**, con l’**emulazione** del codice in una sandbox (lo si lascia decifrare e poi si analizza) e con il monitoraggio del **comportamento** (le soluzioni di terza e quarta generazione)."
+  },
+  {
+   "n": 25,
+   "argomento": "J",
+   "priorita": 2,
+   "fonti": "17/02/2023 · dom. 6a — Appello-230217.pdf",
+   "domanda": "Differenze tra static stateless firewall e dynamic stateful firewall",
+   "concetti": [
+    "Stateless: ogni pacchetto è valutato da solo, solo sugli header (IP, porte, protocollo, flag)",
+    "Per le risposte TCP il stateless usa il flag ACK: lascia passare segmenti con ACK=1, ingannabile (ACK scan, pacchetti forgiati)",
+    "Stateless: veloce e semplice, ma debole contro lo spoofing e con i protocolli a porte dinamiche (FTP)",
+    "Stateful: mantiene una tabella delle connessioni (IP, porte, flag, numeri di sequenza) e accetta solo i pacchetti che appartengono a una connessione stabilita",
+    "Stateful: regole più semplici e sicure, gestisce FTP e UDP (RELATED, ESTABLISHED), ostacola hijacking; costa memoria e può essere saturato",
+    "Entrambi non vedono il contenuto applicativo (serve un application gateway o la DPI)"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "risposta": "Un **packet filter statico (stateless)** esamina ogni pacchetto **isolatamente**, confrontando solo gli header con una lista di regole: IP sorgente e destinazione, protocollo, porte, flag TCP, interfaccia. Non ricorda nulla dei pacchetti precedenti. Per lasciar passare le risposte di una connessione TCP si appoggia al flag **ACK** (ammette in ingresso i segmenti con ACK=1 da una certa porta), ma un attaccante può inviare segmenti con ACK=1 forgiati, che passano: è proprio ciò che sfrutta l’ACK scan. È semplice, veloce e trasparente, ma facile da ingannare con lo spoofing e scomodo con i servizi a porte dinamiche come FTP, per cui bisogna aprire intervalli di porte.\n\nUn **packet filter dinamico (stateful)** tiene una **tabella delle connessioni** attive (IP, porte, flag, numeri di sequenza). Il primo pacchetto di una connessione viene confrontato con le regole; i successivi vengono accettati solo se **appartengono a una connessione già stabilita** e sono coerenti con il suo stato. In iptables corrisponde a `-m state --state NEW,ESTABLISHED,RELATED`. Così bastano regole per il solo verso di apertura, le risposte sono ammesse solo se esiste davvero la connessione, si gestiscono FTP e UDP (stato RELATED, moduli helper) e si ostacolano session hijacking e pacchetti fuori sequenza.\n\nLo stateful costa più memoria e CPU, e la tabella può essere saturata (per esempio da un SYN flood). Nessuno dei due capisce il **contenuto applicativo**: per quello servono gli application gateway o la deep packet inspection."
+  },
+  {
+   "n": 26,
+   "argomento": "J",
+   "priorita": 3,
+   "fonti": "11/07/2024 · dom. 5a — Appello-240711new.pdf; 13/09/2024 · dom. 5a — Appello-240913new.pdf; 12/09/2025 · dom. 5a — Appello-250912.pdf",
+   "domanda": "Descrivere i principi inderogabili dei firewall.",
+   "concetti": [
+    "Tutto il traffico tra interno ed esterno deve passare per il firewall (unico punto di contatto)",
+    "Solo il traffico autorizzato dalla politica di sicurezza può attraversarlo",
+    "Il firewall stesso deve essere immune da penetrazioni (sistema irrobustito e sicuro)",
+    "Corollari: politica default deny, minimo privilegio, regole valutate in ordine",
+    "Limiti: non ferma gli attacchi interni, il traffico che lo aggira o il malware dentro traffico permesso"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2
+   ],
+   "tipo": "definizione",
+   "risposta": "I principi (Cheswick e Bellovin, ripresi da Stallings) sono tre:\n\n1. **Tutto il traffico** dall’interno verso l’esterno e viceversa **deve passare attraverso il firewall**: deve essere l’unico punto di contatto tra le reti, bloccando fisicamente ogni altro accesso (modem, access point non autorizzati, collegamenti diretti).\n2. **Solo il traffico autorizzato**, come definito dalla politica di sicurezza locale, può attraversarlo.\n3. Il firewall stesso **deve essere immune da penetrazioni**: deve girare su un sistema irrobustito (bastion host, sistema operativo ridotto all’essenziale, servizi di gestione protetti), perché se cade il firewall cade tutta la protezione.\n\nNe derivano alcune scelte pratiche: la politica **default deny** (si vieta tutto ciò che non è esplicitamente permesso, così una dimenticanza lascia una porta chiusa e non aperta), il **minimo privilegio** nelle regole, e la valutazione delle regole **in ordine** fino alla prima che corrisponde.\n\nVanno ricordati anche i limiti: il firewall non protegge dagli attacchi **interni**, dal traffico che lo aggira, dal malware che viaggia dentro traffico permesso, e può essere configurato male. Per questo si affianca a IDS/IPS e ad altri controlli."
+  },
+  {
+   "n": 27,
+   "argomento": "J",
+   "priorita": 2,
+   "fonti": "13/07/2023 · dom. 6b — Appello-230713.pdf",
+   "domanda": "Assumendo un firewall posizionato su un router, devono essere filtrati i traffici in ingresso al firewall stesso o solo quelli che devono essere \"forwarded\"? Spiegare le motivazioni contestualizzando lo scenario.",
+   "concetti": [
+    "Vanno filtrati entrambi: catena FORWARD e catena INPUT (in iptables)",
+    "FORWARD: traffico che attraversa il router tra le reti, è il lavoro principale del firewall e applica la politica tra le zone",
+    "INPUT: traffico diretto al router stesso (SSH, interfaccia web, SNMP, routing); va filtrato perché il firewall deve essere immune da penetrazioni",
+    "Se il router viene compromesso, l’attaccante può cambiare le regole e scavalcare tutta la protezione",
+    "Configurazione tipica: INPUT default DROP, gestione ammessa solo dalla rete di amministrazione, risposte ESTABLISHED; anche OUTPUT va controllato"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "risposta": "**Vanno filtrati entrambi**, per motivi diversi.\n\nIn un router Linux con netfilter il traffico si divide in catene: **FORWARD** per i pacchetti che il router instrada da una rete all’altra, **INPUT** per quelli destinati al router stesso, **OUTPUT** per quelli che il router genera.\n\n- Il traffico **forwarded** è il lavoro principale del firewall: lì si applica la politica tra le zone (Internet, DMZ, LAN), per esempio «da Internet solo HTTPS verso il web server».\n- Il traffico **in ingresso al firewall** va filtrato anch’esso per il terzo principio inderogabile: il firewall **deve essere immune da penetrazioni**. Il router espone servizi propri (SSH o un’interfaccia web di gestione, SNMP, protocolli di routing, a volte DNS o DHCP). Se un attaccante da Internet potesse raggiungerli e comprometterli, potrebbe cambiare o cancellare le regole e scavalcare tutta la protezione delle reti a valle.\n\nScenario tipico: sulla catena INPUT la politica di default è DROP; si permette l’SSH solo dalla rete degli amministratori (o da un’interfaccia interna specifica), si accettano le risposte alle connessioni avviate dal router (`ESTABLISHED,RELATED`) e i protocolli indispensabili (per esempio ICMP limitato). Anche OUTPUT va controllato, per limitare cosa può fare un router eventualmente compromesso. Filtrare solo il FORWARD lascerebbe esposto proprio il componente su cui si regge tutta la sicurezza."
+  },
+  {
+   "n": 28,
+   "argomento": "J",
+   "priorita": 3,
+   "fonti": "21/02/2025 · dom. 5.2) — Appello-250221.pdf; 02/07/2025 · dom. 5b — Appello-250702.pdf",
+   "domanda": "differenza tra application-level gateway e circuit-level gateway.",
+   "varianti": [
+    {
+     "fonte": "26/01/2023 · dom. 6a — Appello-230126.pdf",
+     "testo": "Differenza tra Circuit-level Gateway e Application-level Gateway"
+    }
+   ],
+   "concetti": [
+    "Application-level gateway (proxy): lavora al livello applicativo e capisce il protocollo (un proxy per servizio)",
+    "Può filtrare comandi e contenuti, autenticare gli utenti, tenere log dettagliati; nessuna connessione diretta tra interno ed esterno",
+    "Svantaggi dell’application gateway: più lento, serve un proxy per ogni applicazione",
+    "Circuit-level gateway: lavora al livello di trasporto; crea due connessioni TCP e inoltra i byte senza capire l’applicazione",
+    "Il circuit gateway controlla solo se la connessione è ammessa (indirizzi, porte, utente); esempio SOCKS",
+    "Sintesi: il circuit-level è più veloce e generale ma meno fine; l’application-level è più fine ma più costoso"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3,
+    5
+   ],
+   "risposta": "Entrambi sono **proxy**: il client non si collega mai direttamente al server, ma al gateway, che apre una seconda connessione verso la destinazione. Le due connessioni restano separate, quindi non esistono pacchetti che attraversano il firewall da un lato all’altro. Cambia il livello a cui lavorano.\n\nL’**application-level gateway** lavora al **livello applicativo** e **conosce il protocollo** che media (HTTP, FTP, SMTP…): c’è un proxy per ogni servizio. Può quindi ispezionare e filtrare i **comandi** e i **contenuti** (per esempio permettere GET ma non PUT, bloccare certi comandi FTP, filtrare allegati), **autenticare** gli utenti, tenere **log** dettagliati, e proteggere il server da richieste malformate. Gli svantaggi sono la lentezza e la necessità di un proxy dedicato per ogni applicazione; i servizi non supportati non passano.\n\nIl **circuit-level gateway** lavora al **livello di trasporto**. Stabilisce le due connessioni TCP (client-gateway e gateway-server) e poi **inoltra i byte** senza esaminarne il contenuto: decide solo se la connessione è ammessa, in base a indirizzi, porte ed eventualmente all’utente. Isola dagli attacchi sull’handshake TCP ma non capisce i comandi applicativi. È più veloce e generico (funziona con qualunque protocollo); l’esempio classico è **SOCKS**. Spesso si usa per il traffico in uscita dagli utenti interni, di cui ci si fida, mentre l’application gateway si usa per quello in entrata.\n\nIn una riga: il circuit-level **non capisce** il protocollo applicativo (più veloce, meno fine), l’application-level lo **capisce e lo filtra** (più fine, più lento)."
+  },
+  {
+   "n": 29,
+   "argomento": "J",
+   "priorita": 3,
+   "fonti": "23/06/2023 · dom. 6a — Appello-230623.pdf; 12/01/2024 · dom. 7a — Appello-240112-Online.pdf; 23/03/2024 · dom. 6a — Appello-240323-Online.pdf",
+   "domanda": "Cosa è e come funziona un Proxy Firewall.",
+   "varianti": [
+    {
+     "fonte": "26/01/2023 · dom. 6b — Appello-230126.pdf",
+     "testo": "Come funziona un proxy firewall? Presentare la configurazione reverse proxy."
+    },
+    {
+     "fonte": "23/02/2024 (12 CFU) · dom. 5a — Appello-240223.pdf",
+     "testo": "Descrivere le caratteristiche dei proxy firewall"
+    },
+    {
+     "fonte": "13/06/2025 · dom. 5a — Appello-250613new.pdf",
+     "testo": "Descrivere come funziona un proxy firewall"
+    }
+   ],
+   "concetti": [
+    "È un firewall a livello applicativo (application-level gateway) che fa da intermediario: il client parla con il proxy, il proxy con il server",
+    "Non esistono connessioni dirette tra rete interna ed esterna: due connessioni separate, il proxy ricostruisce le richieste",
+    "Capisce il protocollo: filtra comandi e contenuti, autentica, registra log, nasconde gli indirizzi interni",
+    "Gira su un bastion host irrobustito; un proxy per ogni servizio",
+    "Svantaggi: più lento, serve un proxy per applicazione, a volte configurazione sui client",
+    "Reverse proxy: sta davanti ai server interni, riceve le richieste da Internet e le inoltra; protegge il server, fa load balancing, cache, terminazione TLS"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    5
+   ],
+   "risposta": "Un **proxy firewall** (o application-level gateway) è un firewall che lavora al **livello applicativo** e fa da **intermediario** tra client e server. Il client non si collega mai direttamente al server: apre la connessione con il proxy, il proxy controlla la richiesta e, se è permessa, apre **una seconda connessione** verso il server e gli inoltra la richiesta; la risposta fa il percorso inverso. Tra rete interna ed esterna non passano mai pacchetti diretti.\n\nPoiché **conosce il protocollo** (di solito c’è un proxy per ogni servizio: HTTP, FTP, SMTP…), può:\n\n- filtrare i **comandi** e i **contenuti** (URL, metodi HTTP, comandi FTP, allegati, malware);\n- **autenticare** gli utenti prima di farli uscire;\n- tenere **log** dettagliati a livello applicativo;\n- **nascondere** gli indirizzi interni, perché all’esterno compare solo il proxy;\n- proteggere i server da richieste malformate (per esempio stringhe troppo lunghe per un buffer overflow) e fare caching.\n\nGira su un **bastion host**, un sistema irrobustito con solo i servizi indispensabili. Gli svantaggi sono le prestazioni (ogni richiesta è analizzata e ricostruita), la necessità di un proxy per ogni applicazione e, per i proxy espliciti, la configurazione dei client.\n\n**Reverse proxy.** Il proxy classico (forward) sta davanti ai client e media il loro accesso a Internet. Il **reverse proxy** sta invece **davanti ai server**: riceve le richieste che arrivano da Internet e le inoltra ai server interni, che restano invisibili dall’esterno. Fa da scudo al web server (filtra le richieste, spesso con funzioni di web application firewall), distribuisce il carico tra più server (**load balancing**), fa cache dei contenuti e può terminare le connessioni TLS. Esempi: nginx, HAProxy."
+  },
+  {
+   "n": 30,
+   "argomento": "J",
+   "priorita": 3,
+   "fonti": "21/02/2025 · dom. 5.1) — Appello-250221.pdf; 02/07/2025 · dom. 5a — Appello-250702.pdf",
+   "domanda": "cosa si intende per deep packet inspection? Quali funzioni addizionali si trovano generalmente integrate in firewall di questo tipo?",
+   "concetti": [
+    "I firewall L3/L4 fanno filtri sintattici sugli header; oggi quasi tutto passa su HTTP/HTTPS e servono filtri semantici",
+    "DPI: si ispeziona il pacchetto fino al payload, si ricostruisce il flusso e lo si confronta con firme o modelli di protocollo",
+    "Permette di riconoscere l’applicazione indipendentemente dalla porta e di bloccare contenuti malevoli",
+    "Limiti: costo in prestazioni e traffico cifrato, che va decifrato (DPI-SSL / TLS inspection) con problemi di privacy",
+    "Funzioni integrate (NGFW/UTM): IPS, antivirus e antimalware, controllo applicazioni, URL filtering, ispezione TLS, DLP, sandbox, VPN, identità utenti"
+   ],
+   "essenziali": [
+    1,
+    2,
+    4
+   ],
+   "risposta": "I firewall tradizionali di livello 3 e 4 fanno filtri **sintattici**: guardano gli header (IP, porte, flag). Oggi però quasi tutto viaggia su HTTP/HTTPS e le applicazioni cambiano porta facilmente: bloccare un IP rischia di bloccare traffico lecito, e bloccare una porta non basta. Serve un filtro **semantico**, legato a ciò che il traffico contiene.\n\nLa **Deep Packet Inspection** ispeziona il pacchetto **in profondità, payload compreso**: ricostruisce i flussi, decodifica i protocolli applicativi e confronta il contenuto con **firme** note (signature) o con modelli del protocollo. Così può riconoscere l’**applicazione** indipendentemente dalla porta usata, rilevare exploit e malware dentro traffico apparentemente lecito e applicare politiche fini (per esempio permettere un servizio web ma non il suo upload di file).\n\nI limiti sono il **costo in prestazioni** (serve hardware dedicato per reggere il traffico) e soprattutto il **traffico cifrato**: per ispezionarlo il firewall deve fare da man in the middle autorizzato e decifrare il TLS (**DPI-SSL**, TLS inspection), con problemi di privacy e di gestione dei certificati.\n\n**Funzioni tipicamente integrate** nei firewall con DPI (next-generation firewall, UTM):\n\n- **IPS** integrato, che blocca gli attacchi riconosciuti;\n- **antivirus/antimalware** sul traffico e **sandbox** per i file sospetti;\n- **controllo delle applicazioni** (riconoscere e permettere o bloccare singole applicazioni);\n- **URL filtering** e filtri sui contenuti web;\n- **ispezione TLS**;\n- **DLP** (data loss prevention), per impedire l’uscita di dati sensibili;\n- **VPN**, autenticazione e politiche basate sull’**identità** degli utenti, QoS e reportistica."
+  },
+  {
+   "n": 31,
+   "argomento": "J",
+   "priorita": 2,
+   "fonti": "26/01/2024 (12 CFU) · dom. 6.1) — Appello-240126.pdf; 26/01/2024 (6 CFU) · dom. 4.1) — Appello-240126new.pdf",
+   "domanda": "In relazione all'attacco (ormai obsoleto) FTP Bounce Attack, dire di cosa si tratta e quale tipologia di firewall potrebbe bloccarlo e come.",
+   "concetti": [
+    "Sfrutta il comando PORT dell’FTP attivo, che indica IP e porta della connessione dati senza obbligo di verifica",
+    "Il server FTP viene usato come intermediario per connettersi a terzi: port scan furtivo o invio di dati verso host che si fidano del server",
+    "Un packet filter non lo blocca: non legge i comandi FTP",
+    "Lo blocca un application-level gateway (proxy FTP) o un firewall stateful con ispezione FTP, che controlla i parametri di PORT",
+    "Regola: ammettere PORT solo verso l’IP del client della connessione di controllo e porte non privilegiate (≥ 1024); i server moderni lo fanno già"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "risposta": "**Di che cosa si tratta.** In FTP attivo il client usa il comando `PORT h1,h2,h3,h4,p1,p2` per dire al server a quale IP e porta aprire la connessione dati. Il protocollo originale non obbliga il server a verificare che quell’IP sia del client. Un attaccante può quindi indicare l’indirizzo di una **terza macchina** e far aprire al server FTP una connessione verso di essa. Così il server diventa un intermediario: si può fare un **port scan furtivo** (FTP bounce scan: dal successo o fallimento del trasferimento si capisce se la porta è aperta), oppure **inviare dati** (un file preparato in precedenza) verso host che si fidano del server FTP o che sono raggiungibili solo da lui, aggirando i controlli basati sull’IP. È «obsoleto» perché i server moderni rifiutano questi PORT.\n\n**Quale firewall può bloccarlo.** Un **packet filter** (statico o stateful senza ispezione) non può: vede una normale connessione al porto 21 e non legge i comandi. Serve un firewall che **capisca il protocollo FTP**:\n\n- un **application-level gateway** (proxy FTP), che riceve i comandi del client e li ricostruisce verso il server;\n- oppure un firewall **stateful con ispezione FTP** (helper FTP / DPI).\n\n**Come.** Analizza i parametri di ogni comando `PORT` (ed `EPRT`) e lo lascia passare solo se l’IP indicato è quello del client della connessione di controllo e la porta non è privilegiata (≥ 1024); altrimenti lo scarta e lo registra nei log. In alternativa si può permettere solo l’FTP passivo."
+  },
+  {
+   "n": 32,
+   "argomento": "J",
+   "priorita": 3,
+   "fonti": "23/06/2023 · dom. 6b — Appello-230623.pdf; 12/01/2024 · dom. 7b — Appello-240112-Online.pdf; 23/03/2024 · dom. 6b — Appello-240323-Online.pdf; 13/06/2025 · dom. 5b — Appello-250613new.pdf",
+   "domanda": "Differenza tra IDS e IPS",
+   "concetti": [
+    "IDS: monitora traffico o host e segnala le intrusioni; rileva, non previene",
+    "IDS passivo, fuori dal percorso del traffico (copia del traffico, port mirroring)",
+    "IPS: rileva e reagisce automaticamente, bloccando il traffico; è in linea (inline), come un IDS unito a un firewall dinamico",
+    "Tipi: host-based e network-based; rilevamento a firme (solo attacchi noti) o ad anomalie (anche nuovi, più falsi positivi)",
+    "Falsi positivi e negativi: per un IPS un falso positivo blocca traffico legittimo; se si lascia ingannare (IP falsificati) può causare un DoS",
+    "Esempi: Snort/Suricata in modalità IDS o inline IPS, fail2ban"
+   ],
+   "essenziali": [
+    0,
+    2,
+    3
+   ],
+   "risposta": "Un **IDS** (Intrusion Detection System) monitora il traffico di rete o l’attività di un host e **segnala** gli eventi sospetti: **rileva ma non previene**. Di solito è **passivo**: riceve una copia del traffico (port mirroring, TAP) e non sta sul percorso dei pacchetti, quindi non può fermarli; genera allarmi e log che un operatore deve gestire.\n\nUn **IPS** (Intrusion Prevention System) fa il passo successivo: **rileva e reagisce automaticamente**. Sta **in linea** (inline) sul percorso del traffico, come un IDS unito a un firewall dinamico, e può scartare i pacchetti malevoli, chiudere la connessione (session sniping, con un RST alle due parti) o riconfigurare il firewall per bloccare un indirizzo.\n\nCaratteristiche comuni:\n\n- per posizione: **HIDS/HIPS** (sull’host, analizzano log e chiamate di sistema) e **NIDS/NIPS** (sulla rete);\n- per tecnica: **a firme** (riconoscono solo attacchi noti, pochi falsi positivi, ciechi agli zero-day) o **ad anomalie** (modellano il comportamento normale, vedono anche attacchi nuovi ma con più falsi positivi).\n\nLa differenza pesa sugli errori: per un IDS un **falso positivo** è solo un allarme in più, per un IPS significa **bloccare traffico legittimo**. Un attaccante può anche ingannare un IPS con pacchetti a IP falsificati, facendogli bloccare indirizzi legittimi (un DoS provocato dalla difesa). I **falsi negativi** (attacchi non visti) sono l’errore più grave per entrambi.\n\nEsempi: **Snort** e **Suricata**, che funzionano sia come IDS sia come IPS inline; **fail2ban**, che blocca nel firewall gli IP con troppi login falliti."
+  },
+  {
+   "n": 33,
+   "argomento": "J",
+   "priorita": 3,
+   "fonti": "13/07/2023 · dom. 6a — Appello-230713.pdf",
+   "domanda": "Come cooperano firewall e IPS?",
+   "varianti": [
+    {
+     "fonte": "17/02/2023 · dom. 6b — Appello-230217.pdf",
+     "testo": "Cosa si intende per IPS e come interagisce con un firewall? Fare esempi."
+    },
+    {
+     "fonte": "23/02/2024 (12 CFU) · dom. 5b — Appello-240223.pdf",
+     "testo": "Come avviene l' integrazione tra firewall e ids? Fare un esempio"
+    },
+    {
+     "fonte": "23/02/2024 (6 CFU) · dom. 5.2) — Appello-240223new.pdf",
+     "testo": "come posso realizzare un ips? Fare un esempio indicando delle tecnologie utilizzabili"
+    }
+   ],
+   "concetti": [
+    "Il firewall applica regole statiche su header e stato; l’IPS analizza il contenuto e riconosce attacchi dentro traffico permesso",
+    "Cooperazione: l’IPS, quando rileva un attacco, modifica dinamicamente le regole del firewall (blocca l’IP sorgente per un certo tempo) o chiude la sessione con RST",
+    "Architetture: IPS inline dietro o dentro il firewall (es. iptables + NFQUEUE + Snort/Suricata), oppure IDS che comanda il firewall",
+    "Esempi: Snort/Suricata inline, Snort con react/block, fail2ban che aggiunge regole iptables dopo troppi login falliti",
+    "Rischi: falsi positivi e IP falsificati possono far bloccare traffico legittimo (DoS); servono whitelist e blocchi temporanei"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "risposta": "Firewall e IPS sono complementari. Il **firewall** applica regole stabilite in anticipo sugli header e sullo stato delle connessioni: decide *chi* può parlare con *chi* e su quali porte, ma non vede se dentro una connessione permessa (per esempio HTTP verso il web server) viaggia un attacco. L’**IPS** analizza il **contenuto** e il comportamento del traffico, riconosce gli attacchi (con firme o anomalie) e reagisce.\n\n**Come cooperano.**\n\n- **Riconfigurazione dinamica**: quando l’IPS rileva un attacco, aggiunge una regola al firewall che blocca l’IP sorgente (spesso per un tempo limitato). Il firewall diventa così «dinamico».\n- **Session sniping**: l’IPS chiude la connessione in corso inviando un RST alle due parti.\n- **IPS inline**: il firewall passa all’IPS il traffico da ispezionare; in Linux iptables manda i pacchetti in una coda (NFQUEUE) da cui Snort o Suricata li leggono e decidono se accettarli o scartarli. Nei next-generation firewall le due funzioni sono nello stesso apparato.\n\n**Tecnologie utilizzabili**: **Snort** o **Suricata** in modalità inline (o Snort con l’opzione react/block), **fail2ban**, che legge i log (per esempio di SSH) e dopo troppi tentativi falliti aggiunge una regola iptables per l’IP responsabile, e firewall commerciali con IPS integrato.\n\n**Esempio**: un web server in DMZ è raggiungibile da Internet sulla porta 443. Il firewall permette quel traffico; l’IPS inline riconosce in una richiesta una SQL injection nota, scarta il pacchetto e fa aggiungere al firewall una regola di DROP per l’IP dell’attaccante per un’ora.\n\n**Rischi**: i falsi positivi bloccano utenti legittimi, e un attaccante può falsificare gli indirizzi per far bloccare IP importanti (DNS, gateway, partner), trasformando la difesa in un **DoS**. Servono whitelist, blocchi temporanei e regole tarate."
+  },
+  {
+   "n": 34,
+   "argomento": "J",
+   "priorita": 2,
+   "fonti": "26/01/2024 (12 CFU) · dom. 6.2) — Appello-240126.pdf; 26/01/2024 (6 CFU) · dom. 4.2) — Appello-240126new.pdf",
+   "domanda": "Cosa è Snort e cosa permette di realizzare? Fare degli esempi di quello che si può ottenere.",
+   "concetti": [
+    "Snort è un IDS/IPS di rete open source basato su regole (firme)",
+    "Modalità: sniffer, packet logger, NIDS, IPS inline",
+    "Una regola ha un header (azione, protocollo, IP e porte, direzione) e opzioni tra parentesi (msg, content, sid…)",
+    "Esempi: allarme su port scan, su pattern di attacco noti (/etc/passwd in una richiesta HTTP, SQL injection), su Telnet o protocolli vietati",
+    "In modalità inline (o con react/block) blocca o chiude le connessioni: diventa un IPS insieme al firewall"
+   ],
+   "essenziali": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "risposta": "**Snort** è un sistema **IDS/IPS di rete open source** (oggi mantenuto da Cisco), basato su **regole** che descrivono le firme degli attacchi. Analizza i pacchetti in tempo reale, decodifica i protocolli, ricompone i flussi e confronta il contenuto con le regole.\n\nHa quattro modalità di funzionamento:\n\n- **sniffer**: mostra i pacchetti a schermo;\n- **packet logger**: li salva su disco;\n- **NIDS**: confronta il traffico con le regole e genera allarmi;\n- **IPS inline**: sta sul percorso del traffico e scarta i pacchetti che corrispondono alle regole.\n\nUna regola ha un **header** (azione, protocollo, IP e porta di sorgente, direzione, IP e porta di destinazione) e delle **opzioni** tra parentesi, per esempio:\n\n```\nalert tcp any any -> $HOME_NET 23 (msg:\"Tentativo di connessione Telnet\"; sid:1000001;)\n```\n\n**Che cosa si può ottenere:**\n\n- allarmi su **port scan** e ricognizioni (preprocessore sfPortscan);\n- riconoscimento di **attacchi noti**: richieste HTTP che contengono `/etc/passwd`, pattern di SQL injection, shellcode, exploit di vulnerabilità specifiche (con `content`, `pcre`);\n- controllo della **politica**: segnalare protocolli vietati come Telnet o il traffico peer-to-peer;\n- con le azioni `drop`/`reject` in modalità inline, o con l’opzione `react`/`block`, **bloccare** il traffico o chiudere la connessione, diventando un **IPS** che coopera con il firewall."
+  },
+  {
+   "n": 35,
+   "argomento": "J",
+   "priorita": 2,
+   "fonti": "23/02/2024 (6 CFU) · dom. 5.1) — Appello-240223new.pdf",
+   "domanda": "descrivere come funziona in dettaglio iptables",
+   "concetti": [
+    "netfilter è il sottosistema del kernel Linux con gli hook; iptables è lo strumento per configurarlo",
+    "Tabelle (filter, nat, mangle) con catene; filter: INPUT, FORWARD, OUTPUT; nat: PREROUTING, POSTROUTING",
+    "Ogni regola: catena, condizioni (-p, -s, -d, -i, -o, --sport, --dport, -m state) e target (-j ACCEPT, DROP, REJECT)",
+    "Le regole si leggono in ordine e vale la prima che corrisponde; se nessuna corrisponde si applica la policy (-P)",
+    "Comandi: -A aggiunge, -I inserisce, -D cancella, -F svuota, -L elenca, -P policy",
+    "Firewall stateful con -m state/conntrack: NEW, ESTABLISHED, RELATED; NAT con SNAT/MASQUERADE e DNAT"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "risposta": "**Architettura.** Nel kernel Linux lo stack di rete ha dei punti di aggancio (**hook**) che ogni pacchetto attraversa. **netfilter** è il sottosistema che su questi hook esegue filtraggio, NAT e modifica dei pacchetti; **iptables** è il programma a riga di comando con cui lo si configura (il successore è nftables).\n\nLe regole sono organizzate in **tabelle**, ognuna con delle **catene**:\n\n- **filter** (filtraggio): **INPUT** per i pacchetti destinati alla macchina stessa, **FORWARD** per quelli che la macchina instrada verso altri host (se fa da router), **OUTPUT** per quelli che genera;\n- **nat**: **PREROUTING** (DNAT, cioè cambiare la destinazione prima dell’instradamento) e **POSTROUTING** (SNAT/MASQUERADE, cioè cambiare la sorgente all’uscita);\n- **mangle** per modificare campi dei pacchetti.\n\nUn pacchetto che arriva passa per PREROUTING; poi, in base all’instradamento, va in INPUT (se è per la macchina) o in FORWARD (se va inoltrato) e infine in POSTROUTING.\n\n**Le regole.** Ogni regola indica la catena, le **condizioni** e il **target**:\n\n```\niptables -t filter -A FORWARD -p tcp -s 10.0.2.0/24 -d 10.0.1.10 --dport 443 -j ACCEPT\n```\n\nCondizioni comuni: `-p` protocollo, `-s`/`-d` indirizzi, `-i`/`-o` interfacce di ingresso e uscita, `--sport`/`--dport` porte, `-m state --state` stato. Target: **ACCEPT**, **DROP** (scarta in silenzio), **REJECT** (scarta e avvisa), **LOG**, e nel NAT **SNAT**, **DNAT**, **MASQUERADE**.\n\nLe regole di una catena si valutano **in ordine** e si applica la **prima che corrisponde**; se nessuna corrisponde vale la **policy** della catena, che per un firewall sicuro è DROP (`iptables -P FORWARD DROP`, default deny). Comandi: `-A` aggiunge in coda, `-I` inserisce in testa, `-D` cancella, `-F` svuota, `-L` elenca, `-P` imposta la policy.\n\n**Stato.** Con il modulo di connection tracking (`-m state` o `-m conntrack`) iptables è **stateful**: **NEW** è il primo pacchetto di una connessione, **ESTABLISHED** appartiene a una connessione già vista, **RELATED** è collegato a un’altra connessione (come i dati FTP o gli ICMP di errore). Una regola tipica è `-m state --state ESTABLISHED,RELATED -j ACCEPT`, che fa passare tutte le risposte e permette di scrivere regole solo per il verso di apertura."
+  },
+  {
+   "n": 36,
+   "argomento": "J",
+   "priorita": 3,
+   "fonti": "11/07/2024 · dom. 5b — Appello-240711new.pdf; 13/09/2024 · dom. 5b — Appello-240913new.pdf; 12/09/2025 · dom. 5b — Appello-250912.pdf",
+   "domanda": "Come funziona una honey pot? A cosa serve e come la potrei realizzare?",
+   "concetti": [
+    "Sistema esca senza uso legittimo: qualsiasi accesso è per definizione sospetto",
+    "Serve ad attirare e distrarre gli attaccanti dai sistemi veri, raccogliere informazioni su tecniche e strumenti, rilevare intrusioni con pochi falsi positivi",
+    "Bassa interazione (servizi simulati, poco rischio) contro alta interazione (sistema reale, più informazioni ma più rischio)",
+    "Posizione: davanti al firewall, nella DMZ per gli attaccanti esterni, nella rete interna per gli insider",
+    "Realizzazione: macchina o VM isolata con servizi vulnerabili in apparenza, monitoraggio e log esterni, controllo del traffico in uscita (honeywall); strumenti come Honeyd, Cowrie, Dionaea, T-Pot"
+   ],
+   "essenziali": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "risposta": "Una **honeypot** è un sistema esca, che sembra un bersaglio interessante (servizi esposti, dati apparentemente preziosi) ma **non ha alcun uso legittimo**. Per questo qualsiasi tentativo di accedervi è sospetto per definizione: ogni connessione è un probabile attacco o una scansione.\n\n**A che cosa serve:**\n\n- **distogliere** gli attaccanti dai sistemi reali, facendogli perdere tempo;\n- **raccogliere informazioni** sulle loro tecniche, strumenti e malware;\n- **rilevare** intrusioni con pochissimi falsi positivi, perché il traffico normale non dovrebbe mai arrivarci;\n- trattenere l’attaccante abbastanza a lungo da permettere agli amministratori di reagire.\n\n**Tipi**: a **bassa interazione** (simulano servizi e protocolli senza un vero sistema dietro: poco rischio, informazioni limitate) e ad **alta interazione** (sistemi reali con servizi veri: molte più informazioni, ma se compromessi possono essere usati per attaccare altri, quindi vanno isolati e controllati). Più honeypot insieme formano una **honeynet**.\n\n**Dove metterla**: davanti al firewall esterno (vede tutto, protegge poco); nella **DMZ**, per gli attaccanti esterni che hanno passato il primo filtro; nella **rete interna**, per gli insider e per accorgersi di un attaccante che si muove lateralmente.\n\n**Come realizzarla**: una macchina, meglio una **VM** facilmente ripristinabile, con servizi che sembrano vulnerabili ma senza dati veri; **log e monitoraggio** inviati a un sistema esterno che l’attaccante non può cancellare; un controllo del traffico in uscita (honeywall: firewall/IPS che limita ciò che la honeypot compromessa può fare verso altri); allarmi collegati all’IDS o al SIEM. Strumenti pronti: **Honeyd** (bassa interazione), **Cowrie** (SSH/Telnet), **Dionaea** (malware), distribuzioni come **T-Pot**."
+  }
+ ]
+}
